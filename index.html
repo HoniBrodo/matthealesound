@@ -196,7 +196,10 @@ const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;co
  x.putImageData(im,0,0);x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<192;y+=3)x.fillRect(0,y,192,1);return t;})();
 let texP=null;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
+const fitName=()=>{nm.style.fontSize='';const avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2,w=nm.getBoundingClientRect().width;
+ if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
 const build=()=>{
+ fitName();
  Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  initTop=Math.round(innerHeight*(innerWidth<600?.2:.17));dockTop=innerWidth<600?54:62;
