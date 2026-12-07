@@ -220,18 +220,19 @@ const build=()=>{
   const k0=L.findIndex(q=>q[1]>=oy);
   R.push({L,Rr,S,s0:S[k0]-(L[k0][1]-oy),tot:S[S.length-1],c:C[i]});
  }
- big=Math.max(...R.map(r=>r.tot-r.s0));
+ big=Math.max(...R.map(r=>r.tot));R.oy=oy;
  want=cur=prog();draw();
 };
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
  const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
 const prog=()=>{const span=pin.offsetHeight-innerHeight;return Math.min(1,Math.max(0,scrollY/span))};
+const hide=()=>{const hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect();return [nb.top-hb.top-10,R.oy]};
 const draw=()=>{
  const p=cur;cue.style.opacity=Math.max(0,.8-p*4);
  rc.clearRect(0,0,Wd,Ht);
  const hr=head.getBoundingClientRect(),hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect(),sb=sub.getBoundingClientRect();
  for(const r of R){
-  r.P=null;const d=p*big,a=r.s0,b=r.tot-d;if(b<=a+1)continue;
+  r.P=null;const d=p*big,a=Math.max(0,r.s0-d),b=r.tot-d;if(b<=0)continue;
   const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b);
   rc.globalCompositeOperation='source-over';
   const P=new Path2D();P.moveTo(la[0],la[1]);
@@ -239,15 +240,14 @@ const draw=()=>{
   P.lineTo(lb[0],lb[1]);P.lineTo(rb[0],rb[1]);
   for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);
   P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);r.P=P;
-  // soft, blurred leading edge
-  if(a>0){const hy=la[1],e=Math.min(56,Ht*.07),gh=rc.createLinearGradient(0,hy,0,hy+e);
-   gh.addColorStop(0,'rgba(0,0,0,1)');gh.addColorStop(.55,'rgba(0,0,0,.35)');gh.addColorStop(1,'rgba(0,0,0,0)');
-   rc.globalCompositeOperation='destination-out';rc.fillStyle=gh;rc.fillRect(la[0]-2,hy-2,ra[0]-la[0]+4,e+2);}
  }
- // fade out as they slide up behind the name
- const y0=nb.top+nb.height*.45-hb.top,y1=Math.max(y0+40,sb.bottom-hb.top+6);
- const gr=rc.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');
- rc.globalCompositeOperation='destination-out';rc.fillStyle=gr;rc.fillRect(0,0,Wd,y1);
+ // hidden behind the name block: they vanish into a soft line under the subtitle and reappear above the name
+ const hz=hide(),e=Math.min(56,Ht*.07);
+ const g1=rc.createLinearGradient(0,hz[1],0,hz[1]+e);g1.addColorStop(0,'rgba(0,0,0,1)');g1.addColorStop(.55,'rgba(0,0,0,.35)');g1.addColorStop(1,'rgba(0,0,0,0)');
+ const g0=rc.createLinearGradient(0,hz[0]-e,0,hz[0]);g0.addColorStop(0,'rgba(0,0,0,0)');g0.addColorStop(.45,'rgba(0,0,0,.35)');g0.addColorStop(1,'rgba(0,0,0,1)');
+ rc.globalCompositeOperation='destination-out';
+ rc.fillStyle='#000';rc.fillRect(0,hz[0],Wd,hz[1]-hz[0]);
+ rc.fillStyle=g1;rc.fillRect(0,hz[1],Wd,e);rc.fillStyle=g0;rc.fillRect(0,hz[0]-e,Wd,e);
  rc.globalCompositeOperation='source-over';
 };
 const place=()=>{ // name follows the page up after the ribbons are gone, then docks under the nav
@@ -256,9 +256,8 @@ const place=()=>{ // name follows the page up after the ribbons are gone, then d
  bandTop.style.opacity=Math.min(1,Math.max(0,(initTop-top)/Math.max(1,initTop-dockTop)));
 };
 // is a screen point over a visible ribbon? (used by the cursor)
-const fadeY=()=>{const nb=nm.getBoundingClientRect(),sb=sub.getBoundingClientRect();return sb.bottom};
-window.overRib=(x,y)=>{const hb=rib.getBoundingClientRect();if(y<fadeY())return false;
- const px=x-hb.left,py=y-hb.top;return R.some(r=>r.P&&rc.isPointInPath(r.P,px,py));};
+window.overRib=(x,y)=>{const hb=rib.getBoundingClientRect(),px=x-hb.left,py=y-hb.top,hz=hide();if(py>hz[0]-20&&py<hz[1]+20)return false;
+ return R.some(r=>r.P&&rc.isPointInPath(r.P,px,py));};
 const loop=()=>{cur+=(want-cur)*.12;if(Math.abs(want-cur)<.0005)cur=want;draw();
  if(cur!==want)requestAnimationFrame(loop);else run=0;};
 addEventListener('scroll',()=>{want=prog();place();if(!run){run=1;requestAnimationFrame(loop)}},{passive:true});
