@@ -206,7 +206,8 @@ const build=()=>{
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  initTop=Math.round(innerHeight*(innerWidth<600?.2:.17));dockTop=innerWidth<600?54:62;
  head.style.transform=`translateY(${initTop}px)`;
- const hh=head.offsetHeight;bandTop.style.height=(dockTop+hh+48)+'px';
+ const hh=head.offsetHeight,solid=dockTop+hh+16;bandTop.style.height=(solid+60)+'px';
+ bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
  const oy=initTop+hh+(innerWidth<600?18:26);  // stripes start just under the subtitle
  const sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
