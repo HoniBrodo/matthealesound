@@ -42,8 +42,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .sub{margin:clamp(14px,2vw,26px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;
   text-shadow:0 -4px 0 rgba(123,44,255,.35),0 -8px 0 rgba(123,44,255,.15),0 0 20px rgba(255,90,54,.35)}
 .sub i{font-style:normal;color:var(--dim);padding:0 .5em}
-.stripes{position:absolute;left:0;right:0;bottom:0;height:48vh;z-index:1;will-change:transform;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-.stripes svg{width:100%;height:100%;display:block}
+#rib{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
 .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
 
 /* reel */
@@ -124,7 +123,7 @@ body.cur .cx{opacity:1}
 #star svg{width:100%;height:100%;animation:spin 3s linear infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 @keyframes spin{to{transform:rotate(360deg)}}
 body.cur,body.cur *{cursor:none!important}
-@media(max-width:600px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:34px 1fr auto;padding:18px 4px}.svc .body p{padding-left:54px}.hero-in{margin-top:16vh}.stripes{height:42vh}}
+@media(max-width:600px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:34px 1fr auto;padding:18px 4px}.svc .body p{padding-left:54px}.hero-in{margin-top:16vh}}
 @media(prefers-reduced-motion:reduce){.name span{animation:none;opacity:1;transform:none}}
 </style>
 </head>
@@ -140,7 +139,7 @@ body.cur,body.cur *{cursor:none!important}
     <h1 class="name" id="name" aria-label="Matt Heale"></h1>
     <p class="sub">Sound design &amp; implementation<i>/</i>Cinematics specialist</p>
   </div>
-  <div class="stripes"><svg id="stripes" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <canvas id="rib" aria-hidden="true"></canvas>
   <div class="cue" id="cue">Scroll</div>
 </header></div>
 
@@ -190,19 +189,60 @@ const reduce=false;
 const nm=document.getElementById('name');
 nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span style="animation-delay:${.08+i*.05}s">${c}</span>`).join('');
 
-/* seven fanning stripes, like the title card */
-const sv=document.getElementById('stripes');
-{const W=1000,cx=500,top=0,w=60,g=8,straight=150,H=460,fan=3.4;let d='';
-for(let i=0;i<7;i++){const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w;
- const b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
- d+=`<path fill="${C[i]}" d="M${x0} ${top}V${straight}C${x0} ${straight+120} ${b0} ${H-120} ${b0} ${H}H${b1}C${b1} ${H-120} ${x1} ${straight+120} ${x1} ${straight}V${top}Z"/>`;}
-sv.innerHTML=d;}
-
-/* pinned hero: scrolling first lifts the stripes up behind the name */
-const pin=document.getElementById('pin'),st=document.querySelector('.stripes'),cue=document.getElementById('cue');
-const lift=()=>{const span=pin.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,scrollY/span));
- const travel=st.offsetTop+st.offsetHeight;st.style.transform=`translateY(${-p*travel}px)`;cue.style.opacity=Math.max(0,.8-p*4);};
-addEventListener('scroll',lift,{passive:true});addEventListener('resize',lift);lift();
+/* seven ribbons on a fixed track: scrolling reels them up along their own curves, fading behind the name */
+const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
+const sub=document.querySelector('.sub');
+let R=[],Wd=0,Ht=0;
+const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
+const build=()=>{
+ Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
+ rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
+ const sx=Wd/1000,band=innerWidth<600?.42:.48,sy=Ht*band/460,oy=Ht*(1-band);
+ const X=v=>v*sx,Y=v=>oy+v*sy;
+ const cx=500,w=60,g=8,st=150,VH=460,fan=3.4,top0=Y(0),yTop=-40;
+ R=[];
+ for(let i=0;i<7;i++){
+  const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
+  const L=[],Rr=[];
+  // straight part, from above the screen down to the bend
+  for(let k=0;k<=40;k++){const y=yTop+(Y(st)-yTop)*k/40;L.push([X(x0),y]);Rr.push([X(x1),y]);}
+  // the bend and fan-out, as in the title card
+  for(let k=1;k<=90;k++){const u=k/90;
+   L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);
+   Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}
+  const S=[0];for(let k=1;k<L.length;k++){const mx=(L[k][0]+Rr[k][0])/2-(L[k-1][0]+Rr[k-1][0])/2,my=L[k][1]-L[k-1][1];S.push(S[k-1]+Math.hypot(mx,my));}
+  // arc length where the ribbon starts at rest (the original stripe top)
+  const k0=L.findIndex(q=>q[1]>=top0);
+  R.push({L,Rr,S,s0:S[k0],tot:S[S.length-1],c:C[i]});
+ }
+ lift();
+};
+const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=(s-S[k-1])/((S[k]-S[k-1])||1);
+ const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
+const lift=()=>{
+ const span=pin.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,scrollY/span));
+ cue.style.opacity=Math.max(0,.8-p*4);
+ rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
+ const big=Math.max(...R.map(r=>r.tot));
+ for(const r of R){
+  const d=p*big,a=Math.max(0,r.s0-d),b=r.tot-d;if(b<=0)continue;
+  const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b);
+  rc.beginPath();rc.moveTo(la[0],la[1]);
+  for(let k=ka;k<kb;k++)rc.lineTo(r.L[k][0],r.L[k][1]);
+  rc.lineTo(lb[0],lb[1]);rc.lineTo(rb[0],rb[1]);
+  for(let k=kb-1;k>=ka;k--)rc.lineTo(r.Rr[k][0],r.Rr[k][1]);
+  rc.lineTo(ra[0],ra[1]);rc.closePath();rc.fillStyle=r.c;rc.fill();
+ }
+ // fade the ribbons out as they slide up behind the name
+ const hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect(),sb=sub.getBoundingClientRect();
+ const y0=nb.top+nb.height*.5-hb.top,y1=Math.max(y0+40,sb.bottom-hb.top+Ht*.14);
+ const gr=rc.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');
+ rc.globalCompositeOperation='destination-out';rc.fillStyle=gr;rc.fillRect(0,0,Wd,y1);
+ rc.globalCompositeOperation='source-over';
+};
+let qd=0;addEventListener('scroll',()=>{if(!qd){qd=1;requestAnimationFrame(()=>{qd=0;lift()})}},{passive:true});
+addEventListener('resize',build);build();
+if(document.fonts)document.fonts.ready.then(build);
 
 /* marquees, opposing directions */
 const gl=c=>`<svg class="glyph" viewBox="0 0 10 10"><rect x="0" y="4" width="10" height="2" fill="${c}"/><rect x="4" y="0" width="2" height="10" fill="${c}"/></svg>`;
