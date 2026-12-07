@@ -31,7 +31,8 @@ nav ul{display:flex;gap:clamp(14px,3vw,36px);list-style:none;margin:0;padding:0}
 nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em;text-transform:uppercase}
 
 /* hero */
-.hero{position:relative;min-height:100svh;display:grid;place-items:start center;padding:110px max(5vw,16px) 0;overflow:hidden;
+.pin{height:220vh;height:220svh}
+.hero{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:start center;padding:110px max(5vw,16px) 0;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,#16131c 0,var(--bg) 70%)}
 .hero-in{position:relative;z-index:2;text-align:center;margin-top:12vh}
 .name{font:800 clamp(30px,8.4vw,150px)/.9 Syne,sans-serif;letter-spacing:.01em;margin:0;cursor:none;display:inline-block;white-space:nowrap;
@@ -41,7 +42,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .sub{margin:clamp(14px,2vw,26px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;
   text-shadow:0 -4px 0 rgba(123,44,255,.35),0 -8px 0 rgba(123,44,255,.15),0 0 20px rgba(255,90,54,.35)}
 .sub i{font-style:normal;color:var(--dim);padding:0 .5em}
-.stripes{position:absolute;left:0;right:0;bottom:0;height:48vh;z-index:1;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.stripes{position:absolute;left:0;right:0;bottom:0;height:48vh;z-index:1;will-change:transform;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
 .stripes svg{width:100%;height:100%;display:block}
 .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
 
@@ -106,7 +107,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 .sample{display:block;font-size:13px;color:var(--dim);margin-top:18px}
 
 /* cursor */
-.cx{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:62;opacity:0;transition:opacity .2s}
+.cx{position:fixed;left:0;top:0;transform:translate(-300px,-300px);width:0;height:0;pointer-events:none;z-index:62;opacity:0;transition:opacity .2s}
 body.cur .cx{opacity:1}
 #ring{mix-blend-mode:difference}
 #cur .pl,#ring .ci{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
@@ -134,14 +135,14 @@ body.cur,body.cur *{cursor:none!important}
 
 <nav><a class="mk" href="#top">MH</a><ul><li><a href="#reel">Reel</a></li><li><a href="#work">What I do</a></li><li><a href="#contact">Contact</a></li></ul></nav>
 
-<header class="hero" id="top">
+<div class="pin" id="pin"><header class="hero" id="top">
   <div class="hero-in">
     <h1 class="name" id="name" aria-label="Matt Heale"></h1>
     <p class="sub">Sound design &amp; implementation<i>/</i>Cinematics specialist</p>
   </div>
   <div class="stripes"><svg id="stripes" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-  <div class="cue">Scroll</div>
-</header>
+  <div class="cue" id="cue">Scroll</div>
+</header></div>
 
 <section class="band reel" id="reel"><div class="wrap">
   <h2>Redesigns reel</h2>
@@ -196,6 +197,12 @@ for(let i=0;i<7;i++){const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w;
  const b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
  d+=`<path fill="${C[i]}" d="M${x0} ${top}V${straight}C${x0} ${straight+120} ${b0} ${H-120} ${b0} ${H}H${b1}C${b1} ${H-120} ${x1} ${straight+120} ${x1} ${straight}V${top}Z"/>`;}
 sv.innerHTML=d;}
+
+/* pinned hero: scrolling first lifts the stripes up behind the name */
+const pin=document.getElementById('pin'),st=document.querySelector('.stripes'),cue=document.getElementById('cue');
+const lift=()=>{const span=pin.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,scrollY/span));
+ const travel=st.offsetTop+st.offsetHeight;st.style.transform=`translateY(${-p*travel}px)`;cue.style.opacity=Math.max(0,.8-p*4);};
+addEventListener('scroll',lift,{passive:true});addEventListener('resize',lift);lift();
 
 /* marquees, opposing directions */
 const gl=c=>`<svg class="glyph" viewBox="0 0 10 10"><rect x="0" y="4" width="10" height="2" fill="${c}"/><rect x="4" y="0" width="2" height="10" fill="${c}"/></svg>`;
