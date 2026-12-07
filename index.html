@@ -185,6 +185,11 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 let R=[],Wd=0,Ht=0,initTop=0,dockTop=0,big=1,cur=0,want=0,run=0;
+// lo-fi texture for the ribbons: fixed fine grain plus faint scanlines, laid only over ribbon pixels (no flicker or jitter)
+const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
+ for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
+ x.putImageData(im,0,0);x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<192;y+=3)x.fillRect(0,y,192,1);return t;})();
+let texP=null;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
 const build=()=>{
  Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
@@ -242,6 +247,11 @@ const draw=()=>{
   for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);
   P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);r.P=P;
  }
+ // texture only where ribbons are painted
+ if(!texP)texP=rc.createPattern(tex,'repeat');
+ rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);
+ const vg=rc.createLinearGradient(0,0,Wd,0);vg.addColorStop(0,'rgba(0,0,0,.18)');vg.addColorStop(.5,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.18)');
+ rc.fillStyle=vg;rc.fillRect(0,0,Wd,Ht);
  // hidden behind the name block: they vanish into a soft line under the subtitle and reappear above the name
  const hz=hide(),e=Math.min(56,Ht*.07);
  const g1=rc.createLinearGradient(0,hz[1],0,hz[1]+e);g1.addColorStop(0,'rgba(0,0,0,1)');g1.addColorStop(.55,'rgba(0,0,0,.35)');g1.addColorStop(1,'rgba(0,0,0,0)');
