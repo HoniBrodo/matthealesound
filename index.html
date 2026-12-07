@@ -47,6 +47,9 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
 
 /* reel */
+.after{position:relative;z-index:2;background:var(--bg)}
+.after::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:min(220px,24vh);background:linear-gradient(rgba(10,10,11,0),var(--bg));pointer-events:none}
+.reel{padding-top:clamp(24px,3vw,40px)}
 .reel h2,.h2{font:800 clamp(32px,5vw,52px)/1.05 Syne,sans-serif;margin:0 0 24px;text-wrap:balance}
 .player{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000 url(assets/reel-poster.jpg) center/cover;box-shadow:0 0 0 1px var(--line),0 30px 80px -20px rgba(123,44,255,.35)}
 .play{position:absolute;inset:0;margin:auto;width:clamp(72px,10vw,112px);height:clamp(72px,10vw,112px);border-radius:50%;border:0;cursor:pointer;
@@ -145,6 +148,7 @@ body.cur,body.cur *{cursor:none!important}
   <div class="cue" id="cue">Scroll</div>
 </header></div>
 
+<div class="after" id="after">
 <section class="band reel" id="reel"><div class="wrap">
   <h2>Redesigns reel</h2>
   <div class="player"><button class="play" aria-label="Play reel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></button></div>
@@ -180,6 +184,7 @@ body.cur,body.cur *{cursor:none!important}
 </div></section>
 
 <footer><span>© 2026 Matt Heale</span><span>matthealesound.com</span></footer>
+</div>
 
 <script>
 {
@@ -228,12 +233,15 @@ const build=()=>{
  big=Math.max(...R.map(r=>r.T));R.oy=oy;
  // the page starts scrolling once the middle ribbon has fully passed the line; the rest keep flowing as it scrolls
  const dStop=Math.min(...R.map(r=>r.DL));pin.style.height=(innerHeight+dStop/RATE)+'px';
+ // pull the next section up so it rises in behind the ribbons, with no empty gap once they clear
+ pin.style.marginBottom=(-Math.round(innerHeight*.42))+'px';
+ R.off=oy-(sub.getBoundingClientRect().bottom-rib.getBoundingClientRect().top);
  want=cur=prog();draw();
 };
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
  const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
 const RATE=1.1;const prog=()=>Math.min(big,Math.max(0,scrollY*RATE));
-const hide=()=>{const hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect();return [nb.top-hb.top-10,R.oy]};
+const hide=()=>{const hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect();return [nb.top-hb.top-10,sub.getBoundingClientRect().bottom-hb.top+R.off]};
 const draw=()=>{
  const p=cur/big;cue.style.opacity=Math.max(0,.8-p*4);
  rc.clearRect(0,0,Wd,Ht);
