@@ -165,7 +165,6 @@ body.cur,body.cur *{cursor:none!important}
 
 <section class="band" id="work" style="padding-top:0" aria-label="What I do"><div class="wrap">
   <ul class="svc" id="svc"></ul>
-  <span class="sample">Sample descriptions, to be replaced with your own.</span>
 </div></section>
 
 
@@ -324,9 +323,9 @@ const lit=()=>{const r=say.getBoundingClientRect(),vh=innerHeight;
 addEventListener('scroll',lit,{passive:true});lit();
 
 /* services accordion */
-const S=[['Sound design','Full redesigns of game footage: layered effects, foley, ambience and mix, built from nothing to picture.'],
- ['Implementation','Getting sound into the game and behaving: middleware events, parameters and states that react to play.'],
- ['Cinematics','Cutscenes and trailers scored with effects that follow every cut, camera move and beat of the edit.']];
+const S=[['Sound design','Some text about my sound design approach and ethos'],
+ ['Implementation','Some text about my implementation skills'],
+ ['Cinematics','Some text about my experience and passion for working on cinematics']];
 const sl=document.getElementById('svc');
 sl.innerHTML=S.map((s,i)=>`<li tabindex="0"><div class="top"><span class="n">0${i+1}</span><h3>${s[0]}</h3><span class="ar">→</span></div><div class="body"><div><p>${s[1]}</p></div></div></li>`).join('');
 const lis=[...sl.children];let shown=null;
