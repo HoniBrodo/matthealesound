@@ -236,7 +236,7 @@ const build=()=>{
  const dStop=Math.min(...R.map(r=>r.DL));pin.style.height=(innerHeight+dStop/RATE)+'px';
  // pull the next section up so it rises in behind the ribbons, with no empty gap once they clear
  pin.style.marginBottom=(-Math.round(innerHeight*.42))+'px';
- R.off=oy-(sub.getBoundingClientRect().bottom-rib.getBoundingClientRect().top);
+ R.off=oy-(initTop+sub.offsetTop+sub.offsetHeight); // gap between subtitle and the soft line, independent of scroll position
  want=cur=prog();draw();
 };
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
