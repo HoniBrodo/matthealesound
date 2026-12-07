@@ -345,7 +345,7 @@ lis.forEach(li=>{li.addEventListener('focus',()=>open(li));li.addEventListener('
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;document.body.classList.add('cur');mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';cur.style.transform=ring.style.transform=`translate(${mx}px,${my}px)`});
  nm.addEventListener('pointerenter',()=>{star.classList.add('on');cur.classList.add('star')});
  nm.addEventListener('pointerleave',()=>{star.classList.remove('on');cur.classList.remove('star')});
- const HOV='a,button,.svc li,.player';
+ const HOV='a,button,.svc li,.player,.mq';
  let ovEl=false;const setH=()=>{const h=ovEl||overRib(mx,my);cur.classList.toggle('hov',h);ring.classList.toggle('hov',h)};
  addEventListener('pointerover',e=>{ovEl=!!e.target.closest(HOV);setH()});
  addEventListener('pointermove',setH);addEventListener('scroll',setH,{passive:true});
