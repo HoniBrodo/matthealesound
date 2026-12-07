@@ -233,7 +233,7 @@ const draw=()=>{
  rc.clearRect(0,0,Wd,Ht);
  const hr=head.getBoundingClientRect(),hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect(),sb=sub.getBoundingClientRect();
  for(const r of R){
-  r.P=null;const d=r.f(p*big),a=Math.max(0,r.s0-d),b=r.tot-d;if(b<=0)continue;
+  r.P=null;const D=p*big,d=r.f(D),a=Math.max(0,r.s0-D),b=r.tot-d;if(b<=a)continue; // heads move together (flat front); only tails vary
   const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b);
   rc.globalCompositeOperation='source-over';
   const P=new Path2D();P.moveTo(la[0],la[1]);
