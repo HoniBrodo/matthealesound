@@ -74,19 +74,20 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 /* services accordion */
 .svc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .svc li{position:relative;border-bottom:1px solid var(--line);overflow:hidden;cursor:pointer;outline:none}
-.svc li::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--p),var(--o));transform:scaleY(0);transform-origin:top;transition:transform .38s cubic-bezier(.4,0,.2,1)}
+.svc li::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--p),var(--o));transform:scaleY(0);transform-origin:top;transition:transform .55s cubic-bezier(.22,1,.36,1)}
 .svc .top{position:relative;display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:16px;padding:22px 12px}
-.svc .n{font:500 14px Syne,sans-serif;color:var(--dim);transition:color .3s}
-.svc h3{margin:0;font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif;text-transform:uppercase;transition:color .3s,transform .38s cubic-bezier(.4,0,.2,1)}
-.svc .ar{font-size:clamp(24px,3vw,40px);transition:transform .45s}
-.svc .body{position:relative;display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1)}
-.svc .body p{overflow:hidden;margin:0;padding:0 12px 0 88px;max-width:640px;font-size:17px}
+.svc .n{font:500 14px Syne,sans-serif;color:var(--dim);transition:color .25s}
+.svc h3{margin:0;font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif;text-transform:uppercase;transition:color .25s,transform .55s cubic-bezier(.22,1,.36,1)}
+.svc .ar{font-size:clamp(24px,3vw,40px);transition:transform .55s cubic-bezier(.22,1,.36,1),color .25s}
+.svc .body{position:relative;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1)}
+.svc .body>div{overflow:hidden;min-height:0}
+.svc .body p{margin:0;padding:0 12px 24px 88px;max-width:728px;font-size:17px;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .55s cubic-bezier(.22,1,.36,1)}
+.svc li.open .body p{opacity:1;transform:none;transition-delay:.06s}
 .svc li.open::before{transform:scaleY(1)}
 .svc li.open h3{color:#0a0a0b;transform:translateX(10px)}
 .svc li.open .n,.svc li.open .ar,.svc li.open p{color:#0a0a0b}
 .svc li.open .ar{transform:rotate(90deg)}
 .svc li.open .body{grid-template-rows:1fr}
-.svc li.open .body p{padding-bottom:24px}
 .svc li:focus-visible{box-shadow:inset 0 0 0 2px var(--o)}
 
 /* contact */
@@ -295,19 +296,13 @@ const S=[['Sound design','Full redesigns of game footage: layered effects, foley
  ['Implementation','Getting sound into the game and behaving: middleware events, parameters and states that react to play.'],
  ['Cinematics','Cutscenes and trailers scored with effects that follow every cut, camera move and beat of the edit.']];
 const sl=document.getElementById('svc');
-sl.innerHTML=S.map((s,i)=>`<li tabindex="0"><div class="top"><span class="n">0${i+1}</span><h3>${s[0]}</h3><span class="ar">→</span></div><div class="body"><p>${s[1]}</p></div></li>`).join('');
+sl.innerHTML=S.map((s,i)=>`<li tabindex="0"><div class="top"><span class="n">0${i+1}</span><h3>${s[0]}</h3><span class="ar">→</span></div><div class="body"><div><p>${s[1]}</p></div></div></li>`).join('');
 const lis=[...sl.children];let shown=null;
 const open=li=>{if(li===shown)return;shown=li;lis.forEach(l=>l.classList.toggle('open',l===li))};
-// hover intent: a row opens only once the pointer settles on it, and the list ignores changes while a row is
-// still opening, so sweeping or scrolling fast never makes rows flap open and shut under the cursor
-let px=-1,py=-1,inside=false,tmr=0,busyTill=0;
-const decide=()=>{clearTimeout(tmr);const wait=Math.max(90,busyTill-performance.now());
- tmr=setTimeout(()=>{let li=null;if(inside){const el=document.elementFromPoint(px,py);li=el&&el.closest('.svc li');}
-  if(!inside&&shown){open(null);busyTill=performance.now()+300;return;}
-  if(li&&li!==shown){open(li);busyTill=performance.now()+380;decide();}},wait);};
-sl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;px=e.clientX;py=e.clientY;inside=true;decide()});
-sl.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;inside=false;decide()});
-addEventListener('scroll',()=>{if(px<0)return;const r=sl.getBoundingClientRect();inside=px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom;decide()},{passive:true});
+// rows open on real pointer movement only: when an opening row pushes the others under a still cursor,
+// no pointermove fires, so nothing flaps. No delays; CSS transitions pick up from wherever they are.
+lis.forEach(li=>li.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')open(li)}));
+sl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')open(null)});
 lis.forEach(li=>{li.addEventListener('focus',()=>open(li));li.addEventListener('click',e=>{if(e.pointerType!=='mouse')open(shown===li?null:li)})});
 
 
