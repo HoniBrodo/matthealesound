@@ -92,7 +92,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 
 /* contact */
 .contact{position:relative;overflow:hidden;text-align:left}
-.contact .big{display:inline-block;font:800 clamp(20px,5vw,72px)/1.05 Syne,sans-serif;text-decoration:none;word-break:break-word;
+.contact .big{display:inline-block;font:800 clamp(20px,5vw,72px)/1.05 Syne,sans-serif;text-decoration:none;white-space:nowrap;
   background:linear-gradient(90deg,var(--ink),var(--ink)) 0 100%/0 3px no-repeat;transition:background-size .5s}
 .contact .big:hover{background-size:100% 3px}
 .links{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:28px;font:600 15px Syne,sans-serif;text-transform:uppercase;letter-spacing:.08em}
@@ -163,8 +163,7 @@ body.cur,body.cur *{cursor:none!important}
 
 
 <section class="band contact" id="contact"><div class="wrap">
-  <h2 class="h2">Let's make it sound right</h2>
-  <a class="big" href="mailto:contact@matthealesound.com">contact@matthealesound.com</a>
+  <a class="big" id="mail" href="mailto:contact@matthealesound.com">contact@matthealesound.com</a>
   <div class="links"><a href="https://www.linkedin.com/in/matthewheale">LinkedIn ↗</a><a href="#reel">Watch the reel ↑</a></div>
 </div></section>
 
@@ -279,6 +278,11 @@ const kick=()=>{if(!run){run=1;requestAnimationFrame(loop)}};
 addEventListener('scroll',()=>{want=prog();place();kick()},{passive:true});
 addEventListener('resize',()=>{topNow=-1;build();place();setHead()});build();place();setHead();
 if(document.fonts)document.fonts.ready.then(()=>{topNow=-1;build();place();setHead()});
+
+/* email always on one line: size it to fill the content width */
+const mail=document.getElementById('mail');
+const fitMail=()=>{mail.style.fontSize='100px';const w=mail.parentElement.clientWidth,tw=mail.scrollWidth;mail.style.fontSize=Math.min(96,100*w/tw*.98).toFixed(1)+'px'};
+addEventListener('resize',fitMail);fitMail();if(document.fonts)document.fonts.ready.then(fitMail);
 
 /* marquees, opposing directions */
 const gl=c=>`<svg class="glyph" viewBox="0 0 10 10"><rect x="0" y="4" width="10" height="2" fill="${c}"/><rect x="4" y="0" width="2" height="10" fill="${c}"/></svg>`;
