@@ -252,19 +252,24 @@ const draw=()=>{
  rc.fillStyle=g1;rc.fillRect(0,hz[1],Wd,e);rc.fillStyle=g0;rc.fillRect(0,hz[0]-e,Wd,e);
  rc.globalCompositeOperation='source-over';
 };
-const place=()=>{ // name follows the page up after the ribbons are gone, then docks under the nav
- const span=pin.offsetHeight-innerHeight,over=Math.max(0,scrollY-span);
- const top=Math.max(dockTop,initTop-over);head.style.transform=`translateY(${top}px)`;
- bandTop.style.opacity=Math.min(1,Math.max(0,(initTop-top)/Math.max(1,initTop-dockTop)));
-};
+// name rises after the pin releases: eased in and out, and glided frame by frame instead of jumping with each scroll step
+let topNow=-1,topWant=0;
+const ease=t=>t*t*(3-2*t);
+const place=()=>{const span=pin.offsetHeight-innerHeight,over=Math.max(0,scrollY-span),dist=Math.max(1,initTop-dockTop);
+ topWant=initTop-dist*ease(Math.min(1,over/(dist*1.8)));if(topNow<0)topNow=topWant;};
+const setHead=()=>{head.style.transform=`translateY(${topNow.toFixed(2)}px)`;
+ bandTop.style.opacity=Math.min(1,Math.max(0,(initTop-topNow)/Math.max(1,initTop-dockTop)));};
 // is a screen point over a visible ribbon? (used by the cursor)
 window.overRib=(x,y)=>{const hb=rib.getBoundingClientRect(),px=x-hb.left,py=y-hb.top,hz=hide();if(py>hz[0]-20&&py<hz[1]+20)return false;
  return R.some(r=>r.P&&rc.isPointInPath(r.P,px,py));};
-const loop=()=>{cur+=(want-cur)*.12;if(Math.abs(want-cur)<.3)cur=want;draw();
- if(cur!==want)requestAnimationFrame(loop);else run=0;};
-addEventListener('scroll',()=>{want=prog();place();if(!run){run=1;requestAnimationFrame(loop)}},{passive:true});
-addEventListener('resize',()=>{build();place()});build();place();
-if(document.fonts)document.fonts.ready.then(()=>{build();place()});
+const loop=()=>{cur+=(want-cur)*.12;if(Math.abs(want-cur)<.3)cur=want;
+ topNow+=(topWant-topNow)*.14;if(Math.abs(topWant-topNow)<.05)topNow=topWant;
+ draw();setHead();
+ if(cur!==want||topNow!==topWant)requestAnimationFrame(loop);else run=0;};
+const kick=()=>{if(!run){run=1;requestAnimationFrame(loop)}};
+addEventListener('scroll',()=>{want=prog();place();kick()},{passive:true});
+addEventListener('resize',()=>{topNow=-1;build();place();setHead()});build();place();setHead();
+if(document.fonts)document.fonts.ready.then(()=>{topNow=-1;build();place();setHead()});
 
 /* marquees, opposing directions */
 const gl=c=>`<svg class="glyph" viewBox="0 0 10 10"><rect x="0" y="4" width="10" height="2" fill="${c}"/><rect x="4" y="0" width="2" height="10" fill="${c}"/></svg>`;
