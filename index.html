@@ -111,9 +111,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 #star.on{opacity:1;transform:scale(1)}
 #star svg{width:100%;height:100%;animation:spin 3s linear infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (hover:hover) and (pointer:fine){body.cur,body.cur a,body.cur button,body.cur li{cursor:none}}
+body.cur,body.cur *{cursor:none!important}
 @media(max-width:600px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:34px 1fr auto;padding:18px 4px}.svc .body p{padding-left:54px}.hero-in{margin-top:16vh}.stripes{height:42vh}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.name span{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.name span{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -172,7 +172,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 <script>
 {
 const C=['#7b2cff','#9a33e0','#b33cc4','#c544a3','#d64c84','#e85365','#ff5a36'];
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const reduce=false;
 
 /* name letters */
 const nm=document.getElementById('name');
@@ -226,24 +226,22 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 io.observe(tl);
 
 /* cursor: gradient trail, spinning stripe-star over the name */
-const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-if(fine&&!reduce){
- document.body.classList.add('cur');
+{
  const cv=document.getElementById('trail'),cx=cv.getContext('2d'),star=document.getElementById('star');
  document.getElementById('arms').innerHTML=C.map((c,i)=>`<rect x="-5" y="-46" width="10" height="92" rx="2" fill="${c}" transform="rotate(${i*180/7})"/>`).join('');
  const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};
  fit();addEventListener('resize',fit);
  const pts=[];let mx=-99,my=-99;
- addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';pts.push({x:mx,y:my,t:performance.now()})});
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;document.body.classList.add('cur');mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';pts.push({x:mx,y:my,t:performance.now()})});
  nm.addEventListener('pointerenter',()=>star.classList.add('on'));
  nm.addEventListener('pointerleave',()=>star.classList.remove('on'));
  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const P=hex(C[0]),O=hex(C[6]);
- (function draw(){const now=performance.now();while(pts.length&&now-pts[0].t>450)pts.shift();
+ (function draw(){const now=performance.now();while(pts.length&&now-pts[0].t>650)pts.shift();
   cx.clearRect(0,0,innerWidth,innerHeight);cx.lineCap='round';
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],k=i/pts.length;
    const c=P.map((v,j)=>Math.round(v+(O[j]-v)*k));
-   cx.strokeStyle=`rgba(${c},${k})`;cx.lineWidth=1+k*9;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}
+   cx.strokeStyle=`rgba(${c},${k})`;cx.lineWidth=2+k*12;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}
   if(!star.classList.contains('on')){cx.fillStyle='#ff5a36';cx.beginPath();cx.arc(mx,my,5,0,7);cx.fill();}
   requestAnimationFrame(draw)})();
 }
