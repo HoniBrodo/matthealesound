@@ -220,13 +220,16 @@ const build=()=>{
   const k0=L.findIndex(q=>q[1]>=oy);
   R.push({L,Rr,S,s0:S[k0]-(L[k0][1]-oy),tot:S[S.length-1],c:C[i]});
  }
- // each ribbon gets its own finishing point: a small, uneven spread around the average length
- const avg=R.reduce((n,r)=>n+r.tot,0)/R.length,JIT=[.05,-.03,.08,-.06,.02,.07,-.02];
- const D1=Math.min(...R.map(r=>r.tot))*.4; // all move together until here, so they rise above the name evenly
- R.forEach((r,i)=>{r.T=avg*(1+JIT[i]);r.f=d=>d<D1?d:D1+(d-D1)*(r.tot-D1)/(r.T-D1)});
+ // each ribbon clears the line at its own, shuffled moment (set directly, so the fan's longer outer paths don't decide the order)
+ const G=R.map(r=>r.tot-r.s0),gmin=Math.min(...G),avg=G.reduce((n,g)=>n+g,0)/G.length;
+ const D1=Math.min(...R.map(r=>r.tot))*.3; // all move together until here, so they rise above the name evenly
+ // at a reference point mid-way, each ribbon's remaining length below the line is set from a shuffled list
+ const dRef=D1+.5*(avg-D1),Rb=.4*(gmin-D1),ORD=[-.2,.3,-.3,.15,.35,-.25,.05];
+ R.forEach((r,i)=>{const g=G[i]-D1,Ri=Rb*(1+ORD[i]),DL=(g*dRef-Ri*D1)/(g-Ri),k=g/(DL-D1);
+  r.DL=DL;r.f=d=>d<D1?d:D1+(d-D1)*k;r.T=D1+(r.tot-D1)/k});
  big=Math.max(...R.map(r=>r.T));R.oy=oy;
  // the page starts scrolling once the middle ribbon has fully passed the line; the rest keep flowing as it scrolls
- const dStop=Math.min(...R.map(r=>D1+(r.tot-r.s0-D1)*(r.T-D1)/(r.tot-D1)));pin.style.height=(innerHeight+dStop/RATE)+'px';
+ const dStop=Math.min(...R.map(r=>r.DL));pin.style.height=(innerHeight+dStop/RATE)+'px';
  want=cur=prog();draw();
 };
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
