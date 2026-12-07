@@ -126,7 +126,8 @@ body.cur .cx{opacity:1}
 #star svg{width:100%;height:100%;animation:spin 3s linear infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 @keyframes spin{to{transform:rotate(360deg)}}
 body.cur,body.cur *{cursor:none!important}
-@media(max-width:600px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:34px 1fr auto;padding:18px 4px}.svc .body p{padding-left:54px}}
+@media(max-width:600px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:24px 1fr auto;gap:10px;padding:18px 4px}.svc li.open h3{transform:none}
+ .sub{font-size:clamp(13px,3.9vw,17px);line-height:1.35}.sub i{display:block;height:0;overflow:hidden;padding:0}.svc .body p{padding-left:54px}}
 @media(prefers-reduced-motion:reduce){.name span{animation:none;opacity:1;transform:none}}
 </style>
 </head>
@@ -204,7 +205,7 @@ const build=()=>{
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  initTop=Math.round(innerHeight*(innerWidth<600?.2:.17));dockTop=innerWidth<600?54:62;
  head.style.transform=`translateY(${initTop}px)`;
- const hh=head.offsetHeight,solid=dockTop+hh+16;bandTop.style.height=(solid+60)+'px';
+ const hh=head.offsetHeight,solid=dockTop+hh+16,fade=innerWidth<600?22:60;bandTop.style.height=(solid+fade)+'px';
  bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
  const oy=initTop+hh+(innerWidth<600?18:26);  // stripes start just under the subtitle
@@ -337,7 +338,14 @@ const open=li=>{if(li===shown)return;shown=li;lis.forEach(l=>l.classList.toggle(
 // no pointermove fires, so nothing flaps. No delays; CSS transitions pick up from wherever they are.
 lis.forEach(li=>li.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')open(li)}));
 sl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')open(null)});
-lis.forEach(li=>{li.addEventListener('focus',()=>open(li));li.addEventListener('click',e=>{if(e.pointerType!=='mouse')open(shown===li?null:li)})});
+// service titles shrink together so the longest word always fits its column (phones)
+const h3s=[...sl.querySelectorAll('h3')];
+const fitSvc=()=>{h3s.forEach(h=>h.style.fontSize='');const fs=parseFloat(getComputedStyle(h3s[0]).fontSize);let k=1;
+ h3s.forEach(h=>{const words=h.textContent.split(' ');const box=h.clientWidth;const t=document.createElement('span');t.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:inherit';h.appendChild(t);
+  words.forEach(w=>{t.textContent=w;k=Math.min(k,box/t.getBoundingClientRect().width)});t.remove();h.style.whiteSpace=''});
+ if(k<1)h3s.forEach(h=>h.style.fontSize=(fs*k*.97).toFixed(1)+'px')};
+addEventListener('resize',fitSvc);fitSvc();if(document.fonts)document.fonts.ready.then(fitSvc);
+lis.forEach(li=>{li.addEventListener('focus',()=>{if(li.matches(':focus-visible'))open(li)});li.addEventListener('click',e=>{if(e.pointerType!=='mouse')open(shown===li?null:li)})});
 
 
 /* cursor: orange plus, inverting circle, spinning stripe-star over the name */
