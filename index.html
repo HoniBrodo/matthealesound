@@ -107,6 +107,18 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 
 /* cursor */
 #trail{position:fixed;inset:0;pointer-events:none;z-index:60}
+.cx{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:62;opacity:0;transition:opacity .2s}
+body.cur .cx{opacity:1}
+#ring{mix-blend-mode:difference}
+#cur .pl,#ring .ci{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+#cur .pl{width:26px;height:26px;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#cur .pl::before,#cur .pl::after{content:"";position:absolute;background:#ff5a36;border-radius:1px}
+#cur .pl::before{left:0;right:0;top:50%;height:6px;margin-top:-3px}
+#cur .pl::after{top:0;bottom:0;left:50%;width:6px;margin-left:-3px}
+#ring .ci{width:72px;height:72px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#cur.hov .pl{transform:translate(-50%,-50%) rotate(45deg) scale(0);opacity:0}
+#ring.hov .ci{transform:translate(-50%,-50%) scale(1)}
+#cur.star .pl{opacity:0}
 #star{position:fixed;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:61;opacity:0;transform:scale(.3);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
 #star.on{opacity:1;transform:scale(1)}
 #star svg{width:100%;height:100%;animation:spin 3s linear infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
@@ -119,6 +131,7 @@ body.cur,body.cur *{cursor:none!important}
 <body>
 <div class="grain"></div>
 <canvas id="trail"></canvas>
+<div id="ring" class="cx"><span class="ci"></span></div><div id="cur" class="cx"><span class="pl"></span></div>
 <div id="star"><svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7b2cff"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs><g id="arms"></g><circle r="6" fill="#0a0a0b"/></svg></div>
 
 <nav><a class="mk" href="#top">MH</a><ul><li><a href="#reel">Reel</a></li><li><a href="#work">What I do</a></li><li><a href="#contact">Contact</a></li></ul></nav>
@@ -227,14 +240,17 @@ io.observe(tl);
 
 /* cursor: gradient trail, spinning stripe-star over the name */
 {
- const cv=document.getElementById('trail'),cx=cv.getContext('2d'),star=document.getElementById('star');
+ const cur=document.getElementById('cur'),ring=document.getElementById('ring'),cv=document.getElementById('trail'),cx=cv.getContext('2d'),star=document.getElementById('star');
  document.getElementById('arms').innerHTML=C.map((c,i)=>`<rect x="-5" y="-46" width="10" height="92" rx="2" fill="${c}" transform="rotate(${i*180/7})"/>`).join('');
  const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};
  fit();addEventListener('resize',fit);
  const pts=[];let mx=-99,my=-99;
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;document.body.classList.add('cur');mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';pts.push({x:mx,y:my,t:performance.now()})});
- nm.addEventListener('pointerenter',()=>star.classList.add('on'));
- nm.addEventListener('pointerleave',()=>star.classList.remove('on'));
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;document.body.classList.add('cur');mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';cur.style.transform=ring.style.transform=`translate(${mx}px,${my}px)`;pts.push({x:mx,y:my,t:performance.now()})});
+ nm.addEventListener('pointerenter',()=>{star.classList.add('on');cur.classList.add('star')});
+ nm.addEventListener('pointerleave',()=>{star.classList.remove('on');cur.classList.remove('star')});
+ const HOV='a,button,.svc li,.chip,.player,.tool';
+ addEventListener('pointerover',e=>{const h=!!e.target.closest(HOV);cur.classList.toggle('hov',h);ring.classList.toggle('hov',h)});
+ document.addEventListener('pointerleave',()=>document.body.classList.remove('cur'));
  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const P=hex(C[0]),O=hex(C[6]);
  (function draw(){const now=performance.now();while(pts.length&&now-pts[0].t>650)pts.shift();
@@ -242,7 +258,6 @@ io.observe(tl);
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],k=i/pts.length;
    const c=P.map((v,j)=>Math.round(v+(O[j]-v)*k));
    cx.strokeStyle=`rgba(${c},${k})`;cx.lineWidth=2+k*12;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();}
-  if(!star.classList.contains('on')){cx.fillStyle='#ff5a36';cx.beginPath();cx.arc(mx,my,5,0,7);cx.fill();}
   requestAnimationFrame(draw)})();
 }
 }
