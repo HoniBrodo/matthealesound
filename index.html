@@ -59,7 +59,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 @keyframes reelmq{to{transform:translateX(-50%)}}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .note a{color:var(--dim);text-decoration:none}.note a:hover{color:var(--ink)}
-.player{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000 url(assets/reel-poster.jpg) center/cover;box-shadow:0 0 0 1px var(--line),0 30px 80px -20px rgba(123,44,255,.35)}
+.player{position:relative;aspect-ratio:16/9;margin-inline:auto;max-width:calc((100vh - var(--hd,180px) - 24px)*16/9);max-width:calc((100svh - var(--hd,180px) - 24px)*16/9);border-radius:6px;overflow:hidden;background:#000 url(assets/reel-poster.jpg) center/cover;box-shadow:0 0 0 1px var(--line),0 30px 80px -20px rgba(123,44,255,.35)}
 .play{position:absolute;inset:0;margin:auto;width:clamp(72px,10vw,112px);height:clamp(72px,10vw,112px);border-radius:50%;border:0;cursor:pointer;
   background:linear-gradient(135deg,var(--p),var(--o));display:grid;place-items:center;transition:transform .3s}
 .play:hover{transform:scale(1.08)}
@@ -205,7 +205,7 @@ const build=()=>{
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  initTop=Math.round(innerHeight*(innerWidth<600?.2:.17));dockTop=innerWidth<600?54:62;
  head.style.transform=`translateY(${initTop}px)`;
- const hh=head.offsetHeight,solid=dockTop+hh+16,fade=innerWidth<600?22:60;bandTop.style.height=(solid+fade)+'px';
+ const hh=head.offsetHeight,solid=dockTop+hh+16,fade=innerWidth<600?22:60;bandTop.style.height=(solid+fade)+'px';document.documentElement.style.setProperty('--hd',solid+'px');
  bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
  const oy=initTop+hh+(innerWidth<600?18:26);  // stripes start just under the subtitle
