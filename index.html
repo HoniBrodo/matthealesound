@@ -263,7 +263,7 @@ const build=()=>{
  const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
  const xl2=sv.left-gm-room,xr2=sv.right+gm;
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
- ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:xl2+i*(tw+sg),w2:tw,p:i/6,v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:xr2+i*(tw+sg),w2:tw,p:(3+i)/6,v:RV[i]});} // four a side: purple half left, orange half right
+ ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:xl2+i*(tw+sg),w2:tw,p:i/6,v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:xr2+i*(tw+sg),w2:tw,p:(3+i)/6,v:RV[i]});}ST[0].word='Unity'; // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
  MOB=mob;rib.style.zIndex=mob?1:'';hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
@@ -333,6 +333,13 @@ const draw=()=>{
  const sy=Math.max(0,scrollY),u=1 /* stripes sit in the margins from the start */,ph=sy/Ht;
  for(const s of ST){
   const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);}
+ // words on the stripes: fade in as scrolling starts and run along the stripe as you scroll (test: leftmost only)
+ const wa=Math.min(1,sy/160);
+ if(wa>0)for(const s of ST)if(s.word){
+  const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
+  rc.translate(s.cx+s.cw/2,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
+  const t=s.word.toUpperCase()+'  \u2022  ',tw=rc.measureText(t).width,o=-((sy*.6)%tw);
+  rc.globalAlpha=wa*.85;rc.fillStyle='#0d0b12';for(let y=o-tw;y<Ht+tw;y+=tw)rc.fillText(t,y,0);rc.restore();}
  if(MOB){drawRib(q*QE);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
