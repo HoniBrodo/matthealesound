@@ -237,7 +237,7 @@ const build=()=>{
  Wd=innerWidth;Ht=innerHeight;const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  // stripes hug the page edges
  const sw=mob?9:Math.round(Math.min(92,Math.max(30,Wd*.044))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
- const block=3*sw+2*sg,clear=m+block+gv; // stripes sit right against the video's sides
+ const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
  // first screen: name, top REEL banner, the biggest video that fits between the stripes, bottom REEL banner, scroll prompt
  const gap=mob?12:16,cueH=mob?40:46,oy0=solidH+(mob?6:10),bh=ht.offsetHeight;
  const avail=Ht-oy0-2*bh-2*gap-cueH;
@@ -246,7 +246,7 @@ const build=()=>{
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+14)+'px';
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
- ST=[];for(let i=0;i<3;i++){ST.push({x:xl+i*(sw+sg),w:sw,c:C[i],dir:-1,o:2-i});ST.push({x:xr+i*(sw+sg),w:sw,c:C[4+i],dir:1,o:i});}
+ ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,c:C[i],dir:-1,o:NS-1-i});ST.push({x:xr+i*(sw+sg),w:sw,c:C[3+i],dir:1,o:i});} // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
  T=Math.round(Ht*(mob?.7:.8));pin.style.height=(Ht+T)+'px';
  want=cur=prog();draw();
