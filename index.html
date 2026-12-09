@@ -33,8 +33,10 @@ nav ul{display:flex;gap:clamp(14px,3vw,36px);list-style:none;margin:0;padding:0}
 nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em;text-transform:uppercase}
 
 /* hero */
-.pin{height:220vh;height:220svh}
-.hero{position:sticky;top:0;height:100vh;height:100svh;display:block;padding:110px max(5vw,16px) 0;overflow:hidden;
+.pin{position:relative}
+.zone{position:sticky;top:var(--hd,200px);height:calc(100vh - var(--hd,200px));height:calc(100svh - var(--hd,200px));overflow:hidden;display:grid;place-items:center;padding:0 max(8vw,16px)}
+.zone .say{position:relative;z-index:0}
+.hero{position:relative;display:block;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,#16131c 0,var(--bg) 70%)}
 .hero-in{position:fixed;left:0;right:0;top:0;z-index:30;text-align:center;padding:0 max(5vw,16px);pointer-events:none;will-change:transform}
 .hero-in .name{pointer-events:auto}
@@ -45,7 +47,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 @keyframes rise{to{opacity:1;transform:none}}
 .sub{margin:clamp(14px,2vw,26px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;}
 .sub i{font-style:normal;color:var(--dim);padding:0 .5em}
-.hreel{position:absolute;z-index:2}
+.hreel{position:absolute;z-index:2;left:0;width:100%}
 .hreel .rule{font-size:clamp(20px,min(3vw,4.2vh),46px)!important;padding:12px 0;margin:0!important}
 .player.hp{position:absolute;z-index:2;margin:0;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.8)}
 #rib{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
@@ -162,12 +164,15 @@ body.cur,body.cur *{cursor:none!important}
   <h1 class="name" id="name" aria-label="Matt Heale"></h1>
   <p class="sub">Video game sound designer<i>/</i>Cinematics specialist</p>
 </div>
-<div class="pin" id="pin"><header class="hero" id="top">
-  <canvas id="rib" aria-hidden="true"></canvas>
+<header class="hero" id="top">
   <div class="hreel" id="hreel"><h2 class="rule" aria-label="Reel"><span class="track" id="reelTrack" aria-hidden="true"></span></h2></div>
   <div class="player hp" id="reel"><button class="play" aria-label="Play reel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></button></div>
+</header>
+<div class="pin" id="pin"><section class="zone" id="zone">
+  <p class="say" id="say">Hi. I'm Matt, a sound designer based in Sheffield, UK. I've been professionally making audio for video games for over two years with a focus on cinematic sound design. I believe that all games big and small, benefit from high quality sound design that is both informative and expressive.</p>
+  <canvas id="rib" aria-hidden="true"></canvas>
   <div class="cue" id="cue">Scroll</div>
-</header></div>
+</section></div>
 
 <div class="after" id="after">
 
@@ -176,9 +181,6 @@ body.cur,body.cur *{cursor:none!important}
   <div class="row b" id="rowB"></div>
 </section>
 
-<section class="band"><div class="wrap">
-  <p class="say" id="say">Hi. I'm Matt, a sound designer based in Sheffield, UK. I've been professionally making audio for video games for over two years with a focus on cinematic sound design. I believe that all games big and small, benefit from high quality sound design that is both informative and expressive.</p>
-</div></section>
 
 <section class="band" id="work" style="padding-top:0" aria-label="What I do"><div class="wrap">
   <ul class="svc" id="svc"></ul>
@@ -216,24 +218,28 @@ let texP=null;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
 const fitName=()=>{nm.style.fontSize='';const avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2,w=nm.getBoundingClientRect().width;
  if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
+const hero=document.getElementById('top'),hr0=document.getElementById('hreel');
+let solidH=0;
 const build=()=>{
  fitName();
- Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
- rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
- initTop=Math.round(innerHeight*(innerWidth<600?.14:.1));dockTop=innerWidth<600?54:62;
+ const mob=innerWidth<600;
+ initTop=Math.round(innerHeight*(mob?.14:.1));dockTop=mob?54:62;
  head.style.transform=`translateY(${initTop}px)`;
- const hh=head.offsetHeight,solid=dockTop+hh+16,fade=innerWidth<600?22:60;bandTop.style.height=(solid+fade)+'px';document.documentElement.style.setProperty('--hd',solid+'px');
+ const hh=head.offsetHeight,solid=dockTop+hh+16,fade=mob?22:60;solidH=solid;bandTop.style.height=(solid+fade)+'px';
+ document.documentElement.style.setProperty('--hd',solid+'px');
  bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
- const oy0=initTop+hh+(innerWidth<600?14:20);let oy;  // stripes start just under the subtitle
- // reel player sits under the subtitle, covering the ribbons' straight run; they pour out from beneath it
- // REEL banner first, then the player; both share the player's width
- const hr0=document.getElementById('hreel'),pad=innerWidth<600?16:Math.max(16,innerWidth*.05);
- hr0.style.top=oy0+'px';const bh=hr0.offsetHeight+(innerWidth<600?12:16);oy=oy0+bh;const room=Ht-oy;
- const pw=Math.round(Math.min(Wd-2*pad,1400,room*(innerWidth<600?.55:.8)*16/9)),ph=Math.round(pw*9/16);
- hp.style.width=hr0.style.width=pw+'px';hp.style.left=hr0.style.left=Math.round((Wd-pw)/2)+'px';hp.style.top=oy+'px';
- const sy=room/460,Y=v=>oy+v*sy,X=v=>Wd/2+(v-500)*pw/468;
- const cx=500,w=60,g=8,st=Math.min(400,(ph-2)/sy),VH=460,fan=3.4,yTop=-40;
+ // first screen: name, then the reel player, then the REEL banner; the ribbons start under the banner
+ const oy0=initTop+hh+(mob?14:20),pad=mob?16:Math.max(16,innerWidth*.05),room=innerHeight-oy0;
+ const pw=Math.round(Math.min(innerWidth-2*pad,1400,room*(mob?.5:.62)*16/9)),ph=Math.round(pw*9/16);
+ hp.style.width=hr0.style.width=pw+'px';hp.style.left=hr0.style.left=Math.round((innerWidth-pw)/2)+'px';
+ hp.style.top=oy0+'px';hr0.style.top=(oy0+ph+(mob?12:16))+'px';
+ hero.style.height=(oy0+ph+(mob?12:16)+hr0.offsetHeight+2)+'px';
+ // ribbon zone: pins under the docked name; scrolling reels the ribbons up and off, revealing the bio beneath
+ Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
+ rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
+ const oy=0,sy=Ht/460,Y=v=>v*sy,X=v=>Wd/2+(v-500)*pw/468;
+ const cx=500,w=60,g=8,st=150,VH=460,fan=3.4,yTop=-40;
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
@@ -254,19 +260,15 @@ const build=()=>{
  R.forEach((r,i)=>{const g=G[i]-D1,Ri=Rb*(1+ORD[i]),DL=(g*dRef-Ri*D1)/(g-Ri),k=g/(DL-D1);
   r.DL=DL;r.f=d=>d<D1?d:D1+(d-D1)*k;r.T=D1+(r.tot-D1)/k});
  big=Math.max(...R.map(r=>r.T));R.oy=oy;
- // the page starts scrolling once the middle ribbon has fully passed the line; the rest keep flowing as it scrolls
- const dStop=Math.min(...R.map(r=>r.DL));pin.style.height=(innerHeight+dStop/RATE)+'px';
- // pull the next section up so it rises in behind the ribbons, with no empty gap once they clear
- pin.style.marginBottom=(-Math.max(0,Math.round(Ht-(oy+hp.offsetHeight)-48)))+'px'; // content arrives just below the reel player
- R.off=oy-(initTop+sub.offsetTop+sub.offsetHeight); // ribbons vanish at the player's top edge, behind the banner // gap between subtitle and the soft line, independent of scroll position
+ const dStop=Math.min(...R.map(r=>r.DL));pin.style.height=(Ht+dStop/RATE)+'px';
  want=cur=prog();draw();
 };
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
  const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
-const RATE=1.1;const prog=()=>Math.min(big,Math.max(0,scrollY*RATE));
-const hide=()=>{const hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect();return [nb.top-hb.top-10,sub.getBoundingClientRect().bottom-hb.top+R.off]};
+const RATE=1.1;const prog=()=>Math.min(big,Math.max(0,(scrollY-(pin.offsetTop-solidH))*RATE));
+const hide=()=>[-1e5,0]; // ribbons dissolve at the zone's top edge, just under the docked name
 const draw=()=>{
- const p=cur/big;cue.style.opacity=Math.max(0,.8-p*4);
+ const p=cur/big;cue.style.opacity=Math.max(0,.8-p*4);if(window.litHook)litHook(p);
  rc.clearRect(0,0,Wd,Ht);
  const hr=head.getBoundingClientRect(),hb=rib.getBoundingClientRect(),nb=nm.getBoundingClientRect(),sb=sub.getBoundingClientRect();
  for(const r of R){
@@ -296,8 +298,7 @@ const draw=()=>{
 // name rises after the pin releases: eased in and out, and glided frame by frame instead of jumping with each scroll step
 let topNow=-1,topWant=0;
 const ease=t=>t*t*(3-2*t);
-const place=()=>{const span=pin.offsetHeight-innerHeight,over=Math.max(0,scrollY-span),dist=Math.max(1,initTop-dockTop);
- topWant=initTop-dist*ease(Math.min(1,over/(dist*1.8)));if(topNow<0)topNow=topWant;};
+const place=()=>{topWant=Math.max(dockTop,initTop-scrollY);if(topNow<0)topNow=topWant;}; // name rides up with the reel, then docks
 const setHead=()=>{head.style.transform=`translateY(${topNow.toFixed(2)}px)`;
  bandTop.style.opacity=Math.min(1,Math.max(0,(initTop-topNow)/Math.max(1,initTop-dockTop)));};
 // is a screen point over a visible ribbon? (used by the cursor)
@@ -344,10 +345,9 @@ const say=document.getElementById('say');
 const hot=['cinematic','informative','expressive.'];
 say.innerHTML=say.textContent.split(' ').map(w=>`<span class="w${hot.includes(w)?' x':''}">${w}</span>`).join(' ');
 const ws=[...say.querySelectorAll('.w')];
-const lit=()=>{const r=say.getBoundingClientRect(),vh=innerHeight;
- const p=Math.min(1,Math.max(0,(vh*.95-r.top)/(r.height+vh*.05)));const n=Math.round(p*ws.length);
+let litN=-1;window.litHook=p=>{const n=Math.round(Math.min(1,Math.max(0,(p-.15)/.75))*ws.length);if(n===litN)return;litN=n;
  ws.forEach((w,i)=>{w.classList.toggle('on',i<n);w.classList.toggle('hot',i<n&&w.classList.contains('x'))});};
-addEventListener('scroll',lit,{passive:true});lit();
+window.litHook(0);
 
 /* services accordion */
 const S=[['Sound design','Some text about my sound design approach and ethos'],
