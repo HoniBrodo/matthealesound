@@ -58,7 +58,6 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 
 /* reel */
 .after{position:relative;z-index:2;background:var(--bg)}
-.after::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:min(220px,24vh);background:linear-gradient(rgba(10,10,11,0),var(--bg));pointer-events:none}
 .reel{padding-top:clamp(24px,3vw,40px)}
 .reel h2,.h2{font:800 clamp(32px,5vw,52px)/1.05 Syne,sans-serif;margin:0 0 24px;text-wrap:balance}
 .rule{font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif!important;letter-spacing:normal;text-transform:uppercase;margin:0 0 28px!important;padding:22px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
@@ -245,7 +244,7 @@ const build=()=>{
  Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  const oy=0,sy=Ht/460,Y=v=>v*sy,X=v=>Wd/2+(v-500)*pw/438;
- const cx=500,w=60,g=3,st=150,VH=460,fan=Math.max(1,nm.getBoundingClientRect().width/pw),yTop=-40; // fan ends as wide as the name
+ const cx=500,w=60,g=3,st=150,VH=460,fan=1,yTop=-40; // straight stripes, no fan
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
