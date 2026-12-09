@@ -242,7 +242,9 @@ const build=()=>{
  const sw=mob?9:Math.round(Math.min(92,Math.max(30,Wd*.044))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
  const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
  // first screen: name, top REEL banner, the biggest video that fits between the stripes, bottom REEL banner, scroll prompt
- const low=!mob&&Ht<=520,gap=mob?3:low?5:16,cueH=mob?40:low?(Ht<360?8:28):46,bh=ht.offsetHeight;
+ const low=!mob&&Ht<=520; // phones on their side: the video alone, as big as the height allows
+ [ht,hr0,cue].forEach(e=>e.style.display=low?'none':'');
+ const gap=mob?3:low?0:16,cueH=mob?40:low?12:46,bh=low?0:ht.offsetHeight;
  // phones: the top banner sits as far below the subtitle as the subtitle sits below the name (measured on the letters)
  const nb=document.getElementById('name').getBoundingClientRect(),sb=document.querySelector('#head .sub').getBoundingClientRect();
  const oy0=mob?Math.round(sb.bottom-6+(sb.top-nb.bottom+11)):solidH+10;
