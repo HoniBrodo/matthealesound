@@ -337,6 +337,10 @@ const draw=()=>{
  if(!texP)texP=rc.createPattern(tex,'repeat');
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  if(MOB)hideTop();
+ else if(ST.length){ // desktop: stripes fade out toward the bottom of the screen, and end at the footer's line
+  const ft=document.querySelector('footer').getBoundingClientRect().top,by=Math.min(Ht,ft),fh=Math.min(110,Ht*.14),g=rc.createLinearGradient(0,by-fh,0,by);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');
+  rc.globalCompositeOperation='destination-out';rc.fillStyle=g;rc.fillRect(0,by-fh,Wd,fh);rc.fillStyle='#000';rc.fillRect(0,by,Wd,Ht-by+1);rc.globalCompositeOperation='source-over';}
 };
 // is a screen point over a visible stripe? (used by the cursor)
 window.overRib=(x,y)=>ST.some(s=>x>=s.cx&&x<=s.cx+s.cw&&y>=s.y&&y<=s.y+Ht&&y>solidH);
