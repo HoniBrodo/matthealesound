@@ -338,7 +338,7 @@ const draw=()=>{
  if(wa>0)for(const s of ST)if(s.word){
   const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw/2,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
-  const t=s.word.toUpperCase()+'  \u2022  ',tw=rc.measureText(t).width,o=-((sy*.6)%tw);
+  const t=s.word.toUpperCase()+'  \u2022  ',tw=rc.measureText(t).width,o=-((sy*.25)%tw);
   rc.globalAlpha=wa*.85;rc.fillStyle='#0d0b12';for(let y=o-tw;y<Ht+tw;y+=tw)rc.fillText(t,y,0);rc.restore();}
  if(MOB){drawRib(q*QE);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
