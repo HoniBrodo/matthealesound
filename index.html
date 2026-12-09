@@ -334,12 +334,12 @@ const draw=()=>{
  for(const s of ST){
   const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);}
  // words on the stripes: fade in as scrolling starts and run along the stripe as you scroll (test: leftmost only)
- const wa=Math.min(1,sy/160);
- if(wa>0)for(const s of ST)if(s.word){
-  const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
+ const wtop=Ht-sy*1.2; // the words rise into the stripe from the bottom of the screen as you start scrolling
+ if(wtop<Ht)for(const s of ST)if(s.word){
+  const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,Math.max(0,wtop),s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw/2,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
   const t=s.word.toUpperCase()+'  \u2022  ',tw=rc.measureText(t).width,o=-((sy*.25)%tw);
-  rc.globalAlpha=wa*.85;rc.fillStyle='#0d0b12';for(let y=o-tw;y<Ht+tw;y+=tw)rc.fillText(t,y,0);rc.restore();}
+  rc.globalAlpha=.85;rc.fillStyle='#0d0b12';for(let y=o-tw;y<Ht+tw;y+=tw)rc.fillText(t,y,0);rc.restore();}
  if(MOB){drawRib(q*QE);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
