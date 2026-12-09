@@ -54,7 +54,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .hreel .rule{font-size:clamp(20px,min(3vw,4.2vh),46px)!important;padding:12px 0;margin:0!important}
 .player.hp{position:absolute;z-index:2;margin:0;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.8)}
 #rib{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
-.cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
+.cue{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
 
 /* reel */
 .after{position:relative;z-index:2;background:var(--bg)}
@@ -236,17 +236,20 @@ const build=()=>{
  bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
  // first screen: name, then the reel player, then the REEL banner; the ribbons start under the banner
- const oy0=solidH+(mob?6:10),pad=mob?16:Math.max(16,innerWidth*.05),room=innerHeight-oy0-(mob?60:90);
- const pw=Math.round(Math.min(innerWidth-2*pad,1400,room*(mob?.5:.62)*16/9)),ph=Math.round(pw*9/16);
- const ht=document.getElementById('hreelTop'),gap=mob?12:16;
+ // first screen = name, top REEL banner, the biggest video that fits, bottom REEL banner and a small scroll prompt; no stripes yet
+ const ht=document.getElementById('hreelTop'),gap=mob?12:16,cueH=mob?40:46;cueGap=cueH;
+ const oy0=solidH+(mob?6:10),pad=mob?16:Math.max(16,innerWidth*.05),bh=ht.offsetHeight;
+ const heroH=innerHeight-bh-cueH,avail=heroH-oy0-bh-2*gap;
+ const pw=Math.round(Math.min(innerWidth-2*pad,avail*16/9)),ph=Math.round(pw*9/16);
  hp.style.width=hr0.style.width=ht.style.width=pw+'px';hp.style.left=ht.style.left=Math.round((innerWidth-pw)/2)+'px';
- ht.style.top=oy0+'px';const vy=oy0+ht.offsetHeight+gap;hp.style.top=vy+'px'; // second REEL banner above the video, running the other way
- hero.style.height=(vy+ph+gap)+'px'; // the REEL banner heads the pinned stripes zone just below
+ const sp=Math.max(0,avail-ph)/2; // phones: video is width-limited, so centre the stack in the spare height
+ ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';
+ hero.style.height=heroH+'px'; // the bottom REEL banner heads the pinned stripes zone just below
  // ribbon zone: pins under the docked name; scrolling reels the ribbons up and off, revealing the bio beneath
  Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
  const oy=0,sy=Ht/460,Y=v=>v*sy,X=v=>Wd/2+(v-500)*pw/438;
- const cx=500,w=60,g=3,st=150,VH=460,fan=3.4,yTop=-40;
+ const cx=500,w=60,g=3,st=150,VH=460,fan=Math.max(1,nm.getBoundingClientRect().width/pw),yTop=-40; // fan ends as wide as the name
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
@@ -273,7 +276,7 @@ const build=()=>{
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
  const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
 const RATE=2.2;const prog=()=>Math.min(big,Math.max(0,(scrollY-(pin.offsetTop-solidH))*RATE));
-const hide=()=>[-1e5,0]; // ribbons dissolve at the zone's top edge, just under the docked name
+let cueGap=0;const hide=()=>{const pre=Math.max(1,pin.offsetTop-solidH);return [-1e5,cueGap*(1-Math.min(1,Math.max(0,scrollY/pre)))]}; // stripes stay out of the first screen, then rise to the banner as you scroll // ribbons dissolve at the zone's top edge, just under the docked name
 const draw=()=>{
  const p=cur/big;cue.style.opacity=Math.max(0,.8-p*4);if(window.litHook)litHook(p);
  rc.clearRect(0,0,Wd,Ht);
