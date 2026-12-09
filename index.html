@@ -257,7 +257,7 @@ const build=()=>{
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
- const LA=[[.14,.86],[0,.62],[.27,1],[.05,.74]],RA=[[.2,.93],[.02,.55],[.31,.97],[.09,.81]]; // hand-shuffled start/end per stripe
+ const LA=[[.03,.96],[0,.93],[.05,1],[.01,.95]],RA=[[.04,.98],[0,.92],[.06,.99],[.02,.95]]; // hand-shuffled start/end per stripe
  ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,c:C[i],dir:-1,a:LA[i][0],b:LA[i][1]});ST.push({x:xr+i*(sw+sg),w:sw,c:C[3+i],dir:1,a:RA[i][0],b:RA[i][1]});} // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
