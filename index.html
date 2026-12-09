@@ -241,7 +241,7 @@ const build=()=>{
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
- Wd=innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
+ Wd=document.documentElement.clientWidth||innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
  // stripes hug the page edges
  const sw=mob?9:Math.round(Math.min(92,Math.max(30,Wd*.044))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
  const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
