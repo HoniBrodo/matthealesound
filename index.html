@@ -15,7 +15,7 @@
    PICTURE: glowing MATT HEALE over the seven fanning stripes
    COLOUR and TYPE: black, white, purple #7b2cff to orange #ff5a36; Syne 800 + Inter
    LAYOUT: full-bleed hero, reel, marquees, statement, services, contact */
-:root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#d64c84;--line:#26232b}
+:root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#b33cc4;--line:#26232b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -337,6 +337,14 @@ pl.querySelector('.play').addEventListener('click',()=>{
 const mail=document.getElementById('mail');
 const fitMail=()=>{mail.style.fontSize='100px';const w=mail.parentElement.clientWidth,tw=mail.scrollWidth;mail.style.fontSize=Math.min(96,100*w/tw*.98).toFixed(1)+'px'};
 addEventListener('resize',fitMail);fitMail();if(document.fonts)document.fonts.ready.then(fitMail);
+
+/* the gap below the services list matches the gap above it (bio to list) */
+const evenGap=()=>{const pinEl=document.getElementById('pin'),zone=document.getElementById('zone'),stage=document.getElementById('stage'),
+ work=document.getElementById('work'),contact=document.getElementById('contact'),list=document.getElementById('svc');
+ const bioBottom=pinEl.offsetTop+pinEl.offsetHeight-zone.offsetHeight+stage.offsetTop+document.getElementById('say').offsetTop+document.getElementById('say').offsetHeight;
+ const listTop=list.getBoundingClientRect().top+scrollY,above=listTop-bioBottom;
+ work.style.paddingBottom='0px';contact.style.paddingTop=Math.max(24,Math.round(above))+'px';};
+addEventListener('resize',()=>setTimeout(evenGap,50));setTimeout(evenGap,0);if(document.fonts)document.fonts.ready.then(()=>setTimeout(evenGap,50));
 
 /* statement words light up with scroll */
 const say=document.getElementById('say');
