@@ -220,7 +220,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-let ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0;
+let ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
 const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
@@ -256,9 +256,14 @@ const build=()=>{
  // and comes to rest just below the bottom banner (it never covers it)
  const heroH=mob?Math.round(parseFloat(cue.style.top)+30):Ht;hero.style.height=mob?heroH+'px':'';
  pin.style.height=(heroH+T)+'px';pin.style.marginBottom='';
+ // phones: the bio travels a little faster than the scroll while the ribbons reel up, so its first line is waiting just
+ // below the screen on load and shows as soon as scrolling starts; it still lands exactly under the bottom banner
+ const padT=parseFloat(getComputedStyle(document.getElementById('about')).paddingTop)||0;
+ AO=mob?Math.max(0,heroH+T-(Ht-padT+8)):0;lift();
  want=cur=prog();draw();
 };
 const prog=()=>Math.min(T,Math.max(0,scrollY));
+const lift=()=>{aft.style.transform=AO?'translateY('+(-AO*(1-prog()/T)).toFixed(1)+'px)':''};
 /* phone ribbons (the original look): seven ribbons on a fixed track, straight then fanning out; scrolling reels them
    up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
 let MOB=false,R=[],big=1;const MRATE=2.2;
@@ -311,7 +316,7 @@ const place=()=>{},setHead=()=>{};
 const loop=()=>{cur+=(want-cur)*.14;if(Math.abs(want-cur)<.3)cur=want;draw();
  if(cur!==want)requestAnimationFrame(loop);else run=0;};
 const kick=()=>{if(!run){run=1;requestAnimationFrame(loop)}};
-addEventListener('scroll',()=>{want=prog();kick()},{passive:true});
+addEventListener('scroll',()=>{lift();want=prog();kick()},{passive:true});
 addEventListener('resize',build);build();
 if(document.fonts)document.fonts.ready.then(build);
 
