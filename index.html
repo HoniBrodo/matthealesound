@@ -333,12 +333,14 @@ const draw=()=>{
  rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  // desktop: the stripes stay beside the reel; scrolling slides their colours along the purple-orange scale
  // (each its own way and pace), then they leave with the reel once the page moves on
- const sy=Math.max(0,scrollY),u=1 /* stripes sit in the margins from the start */,ph=sy/Ht;
+ const sy=Math.max(0,scrollY),RUN=sy*(Ht+4-solidH)/T,u=1 /* stripes sit in the margins from the start */,ph=sy/Ht;
  for(const s of ST){
-  const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);}
+  const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);
+  // stripes arrive with their words: the leading edge rides in from below (left side) or above (right side)
+  if(s.up){const h=Math.max(0,Ht+4-RUN);if(h<Ht)rc.fillRect(x,h,w,Ht-h);}else{const h=Math.min(Ht,solidH-4+RUN);if(h>0)rc.fillRect(x,0,w,h);}}
  // words on the stripes: conveyor belts, alternating up / down stripe by stripe. Each belt's first word waits just
  // off-screen and arrives at the far end of the stripe exactly as the page starts to move, then keeps rolling.
- const WK=(Ht+4-solidH)/T,run=sy*WK;
+ const run=RUN;
  if(run>0)for(const s of ST)if(s.word){
   const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw/2,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
