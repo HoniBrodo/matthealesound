@@ -137,7 +137,7 @@ body.cur .cx{opacity:1}
 body.cur,body.cur *{cursor:none!important}
 /* short landscape screens (laptops with display scaling): size type by height too so nothing feels cramped.
    Phones (<=600 wide) and tall desktop screens are untouched. */
-@media(min-width:601px) and (max-height:900px){
+@media(min-width:601px){ /* type scales with the shorter of width and height on every desktop, so zoom levels keep the same proportions */
  .name{font-size:clamp(30px,min(8.4vw,11.5vh),150px)}
  .sub{font-size:clamp(15px,min(2.2vw,2.8vh),30px);margin-top:clamp(4px,.6vh,10px)}
  .band{padding:clamp(48px,min(8vw,9vh),120px) max(8vw,16px)}
