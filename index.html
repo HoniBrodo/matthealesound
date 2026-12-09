@@ -48,6 +48,8 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .sub{margin:clamp(14px,2vw,26px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;}
 .sub i{font-style:normal;color:var(--dim);padding:0 .5em}
 .hreel{position:relative;z-index:2;margin:0 auto;flex:none;max-width:100%}
+.hreel.hreel2{position:absolute;margin:0}
+.rule .track.rev{animation-direction:reverse}
 .stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:0 max(8vw,16px);overflow:hidden}
 .hreel .rule{font-size:clamp(20px,min(3vw,4.2vh),46px)!important;padding:12px 0;margin:0!important}
 .player.hp{position:absolute;z-index:2;margin:0;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.8)}
@@ -166,6 +168,7 @@ body.cur,body.cur *{cursor:none!important}
   <p class="sub">Video game sound designer<i>/</i>Cinematics specialist</p>
 </div>
 <header class="hero" id="top">
+  <div class="hreel hreel2" id="hreelTop"><h2 class="rule" aria-hidden="true"><span class="track rev" aria-hidden="true"></span></h2></div>
   <div class="player hp" id="reel"><button class="play" aria-label="Play reel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></button></div>
 </header>
 <div class="pin" id="pin"><section class="zone" id="zone">
@@ -199,7 +202,7 @@ body.cur,body.cur *{cursor:none!important}
 </div>
 
 <script>
-{const t=document.getElementById('reelTrack');t.innerHTML='<span>REEL<i class="dot"></i></span>'.repeat(8);}
+document.querySelectorAll('.rule .track').forEach(t=>t.innerHTML='<span>REEL<i class="dot"></i></span>'.repeat(8));
 {
 const C=['#7b2cff','#9a33e0','#b33cc4','#c544a3','#d64c84','#e85365','#ff5a36'];
 const reduce=false;
@@ -233,11 +236,12 @@ const build=()=>{
  bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
  // first screen: name, then the reel player, then the REEL banner; the ribbons start under the banner
- const oy0=initTop+hh+(mob?14:20),pad=mob?16:Math.max(16,innerWidth*.05),room=innerHeight-oy0;
+ const oy0=solidH+(mob?6:10),pad=mob?16:Math.max(16,innerWidth*.05),room=innerHeight-oy0-(mob?60:90);
  const pw=Math.round(Math.min(innerWidth-2*pad,1400,room*(mob?.5:.62)*16/9)),ph=Math.round(pw*9/16);
- hp.style.width=hr0.style.width=pw+'px';hp.style.left=Math.round((innerWidth-pw)/2)+'px';
- hp.style.top=oy0+'px';
- hero.style.height=(oy0+ph+(mob?12:16))+'px'; // the REEL banner heads the pinned stripes zone just below
+ const ht=document.getElementById('hreelTop'),gap=mob?12:16;
+ hp.style.width=hr0.style.width=ht.style.width=pw+'px';hp.style.left=ht.style.left=Math.round((innerWidth-pw)/2)+'px';
+ ht.style.top=oy0+'px';const vy=oy0+ht.offsetHeight+gap;hp.style.top=vy+'px'; // second REEL banner above the video, running the other way
+ hero.style.height=(vy+ph+gap)+'px'; // the REEL banner heads the pinned stripes zone just below
  // ribbon zone: pins under the docked name; scrolling reels the ribbons up and off, revealing the bio beneath
  Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
