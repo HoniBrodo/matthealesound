@@ -223,7 +223,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-let FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
+let VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
 const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
@@ -255,7 +255,7 @@ const build=()=>{
  const avail=Ht-oy0-2*bh-2*gap-cueH;
  const pw=Math.round(Math.min(Wd-2*(mob?Math.max(16,Wd*.05):clear),avail*16/9)),ph=Math.round(pw*9/16),sp=mob?0:Math.max(0,avail-ph)/2; // phones: near full width, sitting high
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
- ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';
+ ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
  const LV=[1.1,.8,1.3,.95],RV=[-.9,-1.2,-.85,-1.05]; // left side drifts toward orange, right toward purple, each at its own pace
@@ -334,6 +334,15 @@ const draw=()=>{
  // desktop: the stripes stay beside the reel; scrolling slides their colours along the purple-orange scale
  // (each its own way and pace), then they leave with the reel once the page moves on
  const sy=Math.max(0,scrollY),RUN=sy*(Ht+4-solidH)/T,u=1 /* stripes sit in the margins from the start */,ph=sy/Ht;
+ // the M and H badges: a ringed letter either side of the reel, turning as you scroll, until the stripes cover them
+ if(ST.length&&!MOB){const L=ST.filter(s=>s.up),R=ST.filter(s=>!s.up);
+  [[L,'M',1],[R,'H',-1]].forEach(([G,ch,dir])=>{if(!G.length)return;
+   const x0=Math.min(...G.map(s=>s.x2)),x1=Math.max(...G.map(s=>s.x2+s.w2)),cx=(x0+x1)/2,rad=(x1-x0)/2,cy=VC;
+   rc.save();const e=dir>0?Ht+4-RUN:solidH-FD-4+RUN;rc.beginPath();if(dir>0)rc.rect(0,0,Wd,e);else rc.rect(0,e,Wd,Ht);rc.clip(); // covered (gaps too) once the stripes pass
+   rc.translate(cx,cy);rc.rotate(dir*sy*.004);
+   const g=rc.createLinearGradient(-rad,-rad,rad,rad);g.addColorStop(0,C[0]);g.addColorStop(1,C[6]);
+   rc.strokeStyle=g;rc.fillStyle=g;rc.lineWidth=Math.max(3,rad*.07);rc.beginPath();rc.arc(0,0,rad-rc.lineWidth/2,0,Math.PI*2);rc.stroke();
+   rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.fillText(ch,0,rad*.04);rc.restore();});}
  for(const s of ST){
   const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);
   // stripes arrive with their words: the leading edge rides in from below (left side) or above (right side)
