@@ -259,13 +259,16 @@ const build=()=>{
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
  const LV=[1.1,.8,1.3,.95],RV=[-.9,-1.2,-.85,-1.05]; // left side drifts toward orange, right toward purple, each at its own pace
  // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
- const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
- const xl2=sv.left-gm-room,xr2=sv.right+gm;
+ const sv=document.getElementById('svc').getBoundingClientRect();
+ // below the reel both sides funnel inward into one thin bunch that runs down the middle of the page
+ const bw=Math.max(6,Math.round(sw*.3)),bg=Math.max(3,Math.round(sg*1.2)),bx0=Math.round(Wd/2-(8*bw+7*bg)/2);
+ FA=parseFloat(hr0.style.top)+bh+(mob?0:14);FB=FA+Math.max(170,Ht*.32);
+ document.getElementById('about').style.paddingTop=mob?'':Math.max(0,Math.round(FB+40-Ht))+'px';
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
- ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:xl2+i*(tw+sg),w2:tw,p:i/6,v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:xr2+i*(tw+sg),w2:tw,p:(3+i)/6,v:RV[i]});} // four a side: purple half left, orange half right
+ ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:bx0+i*(bw+bg),w2:bw,p:i/6,v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:bx0+(4+i)*(bw+bg),w2:bw,p:(3+i)/6,v:RV[i]});} // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
- MOB=mob;rib.style.zIndex=mob?1:'';hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
+ MOB=mob;rib.style.zIndex=1;hero.style.zIndex=2;hero.style.background='transparent';document.querySelector('.after').style.background=mob?'':'transparent'; // stripes run behind the reel, banners and (on desktop) the page text // reel and banners sit over the ribbons
  if(mob){ST=[];buildRib();
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
@@ -288,7 +291,7 @@ const lift=()=>{ // phones: the bio follows right under the ribbon ends as they 
  aft.style.transform=scrollY>=T?'':'translateY('+(want-nat).toFixed(1)+'px)'};
 /* phone ribbons (the original look): seven ribbons on a fixed track, straight then fanning out; scrolling reels them
    up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
-let MOB=false,R=[],big=1,CUT=0,QE=1,tip=0,heroHG=0;const MRATE=2.2;
+let FA=0,FB=0,MOB=false,R=[],big=1,CUT=0,QE=1,tip=0,heroHG=0;const MRATE=2.2;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
 const buildRib=()=>{
  const oy=solidH,sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
@@ -329,9 +332,16 @@ const draw=()=>{
  rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  // desktop: the stripes stay beside the reel; scrolling slides their colours along the purple-orange scale
  // (each its own way and pace), then they leave with the reel once the page moves on
- const sy=Math.max(0,scrollY),u=ease(Math.min(1,Math.max(0,(sy-T*.55)/(T*.45)))),ph=sy/Ht;
- for(const s of ST){
-  const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);}
+ const sy=Math.max(0,scrollY),off=Math.max(0,sy-T),ph=sy/Ht;
+ const sm=y=>{const t=Math.min(1,Math.max(0,(y-FA)/(FB-FA)));return t*t*(3-2*t)};
+ for(const s of ST){ // straight beside the reel, an S-bend, then straight down the page
+  const P=new Path2D(),ys=[];for(let k=0;k<=32;k++)ys.push(FA+(FB-FA)*k/32);
+  const top=off-10,bot=off+Ht+10;P.moveTo(s.x,top);P.lineTo(s.x,Math.max(top,FA));
+  for(const y of ys){const u=sm(y);P.lineTo(s.x+(s.x2-s.x)*u,y);}
+  P.lineTo(s.x2,Math.max(bot,FB));P.lineTo(s.x2+s.w2,Math.max(bot,FB));
+  for(let k=ys.length-1;k>=0;k--){const y=ys[k],u=sm(y);P.lineTo(s.x+(s.x2-s.x)*u+s.w+(s.w2-s.w)*u,y);}
+  P.lineTo(s.x+s.w,Math.max(top,FA));P.lineTo(s.x+s.w,top);P.closePath();
+  rc.save();rc.translate(0,-off);rc.fillStyle=pal(s.p+ph*s.v);rc.fill(P);rc.restore();s.y=-off;s.cx=s.x;s.cw=s.w;}
  if(MOB){drawRib(q*QE);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
