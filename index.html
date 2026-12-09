@@ -336,7 +336,7 @@ const draw=()=>{
  for(const s of ST){
   const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);}
  // words on the stripes: fade in as scrolling starts and run along the stripe as you scroll (test: leftmost only)
- const WK=.3,wtop=Ht+4-sy*WK; // a conveyor belt of words: the first one waits just below the screen and everything rides up at one speed
+ const WK=(Ht+4-solidH)/T,wtop=Ht+4-sy*WK; // speed set so the first word reaches the top of the stripe just as the page starts to move; // a conveyor belt of words: the first one waits just below the screen and everything rides up at one speed
  if(wtop<Ht)for(const s of ST)if(s.word){
   const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw/2,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
