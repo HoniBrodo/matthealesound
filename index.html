@@ -164,6 +164,7 @@ body.cur,body.cur *{cursor:none!important}
 #about{padding-top:clamp(40px,6vw,96px)}
 @media(max-width:600px){#about{padding-top:18px}}
 @media(max-width:600px){.hreel .rule{padding:7px 0}}
+@media(min-width:601px) and (max-height:520px){.hreel .rule{font-size:clamp(13px,4vh,20px)!important;padding:5px 0}#cue{font-size:10px}} /* phones on their side */
 </style>
 </head>
 <body>
@@ -241,7 +242,7 @@ const build=()=>{
  const sw=mob?9:Math.round(Math.min(92,Math.max(30,Wd*.044))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
  const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
  // first screen: name, top REEL banner, the biggest video that fits between the stripes, bottom REEL banner, scroll prompt
- const gap=mob?3:16,cueH=mob?40:46,bh=ht.offsetHeight;
+ const low=!mob&&Ht<=520,gap=mob?3:low?5:16,cueH=mob?40:low?28:46,bh=ht.offsetHeight;
  // phones: the top banner sits as far below the subtitle as the subtitle sits below the name (measured on the letters)
  const nb=document.getElementById('name').getBoundingClientRect(),sb=document.querySelector('#head .sub').getBoundingClientRect();
  const oy0=mob?Math.round(sb.bottom-6+(sb.top-nb.bottom+11)):solidH+10;
@@ -249,7 +250,7 @@ const build=()=>{
  const pw=Math.round(Math.min(Wd-2*(mob?Math.max(16,Wd*.05):clear),avail*16/9)),ph=Math.round(pw*9/16),sp=mob?0:Math.max(0,avail-ph)/2; // phones: near full width, sitting high
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';
- cue.style.top=(oy0+sp+2*bh+2*gap+ph+14)+'px';
+ cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
  ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,c:C[i],dir:-1,o:NS-1-i});ST.push({x:xr+i*(sw+sg),w:sw,c:C[3+i],dir:1,o:i});} // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
@@ -329,6 +330,9 @@ const loop=()=>{cur+=(want-cur)*.14;if(Math.abs(want-cur)<.3)cur=want;draw();
 const kick=()=>{if(!run){run=1;requestAnimationFrame(loop)}};
 addEventListener('scroll',()=>{lift();want=prog();kick()},{passive:true});
 addEventListener('resize',build);build();
+// phones report the new size in steps while rotating, so lay out again once it has settled
+let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{build();setTimeout(build,350)},120)};
+addEventListener('orientationchange',settle);addEventListener('resize',settle);
 if(document.fonts)document.fonts.ready.then(build);
 
 /* REEL marquee: enough copies to overfill the line, doubled so the loop is seamless */
