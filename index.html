@@ -356,10 +356,12 @@ const draw=()=>{
  // words on the stripes: conveyor belts, alternating up / down stripe by stripe. Each belt's first word waits just
  // off-screen and arrives at the far end of the stripe exactly as the page starts to move, then keeps rolling.
  const run=RUN;
- if(run>0)for(const s of ST)if(s.word){
+ // ...and they fade as the page scrolls on, gone by the time the bio has fully lit up (see lit(): fully lit when its top reaches 90% of the screen minus its height)
+ let wa=.45;{const sv=document.getElementById('say');if(sv&&sy>T){const r=sv.getBoundingClientRect(),full=sy+r.top-(innerHeight*.9-r.height);wa*=1-Math.min(1,(sy-T)/Math.max(1,full-T));}}
+ if(run>0&&wa>0)for(const s of ST)if(s.word){
   const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw*.03+fs*.42,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
-  const t=s.up?'  •  '+s.word.toUpperCase():s.word.toUpperCase()+'  •  ',tw=rc.measureText(t).width;rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
+  const t=s.up?'  •  '+s.word.toUpperCase():s.word.toUpperCase()+'  •  ',tw=rc.measureText(t).width;rc.globalAlpha=wa;rc.fillStyle='#0d0b12';
   if(s.up){const h=Ht+4-run;for(let y=h>0?h:h-Math.ceil(h/tw)*tw;y<Ht;y+=tw)rc.fillText(t,y,0);}
   else{const h=solidH-FD-4+run;let y=h-tw;if(y>Ht)y-=Math.ceil((y-Ht)/tw)*tw;for(;y>-tw;y-=tw)rc.fillText(t,y,0);}
   rc.restore();}
