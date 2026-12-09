@@ -34,7 +34,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 
 /* hero */
 .pin{height:220vh;height:220svh}
-.hero{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:start center;padding:110px max(5vw,16px) 0;overflow:hidden;
+.hero{position:sticky;top:0;height:100vh;height:100svh;display:block;padding:110px max(5vw,16px) 0;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,#16131c 0,var(--bg) 70%)}
 .hero-in{position:fixed;left:0;right:0;top:0;z-index:30;text-align:center;padding:0 max(5vw,16px);pointer-events:none;will-change:transform}
 .hero-in .name{pointer-events:auto}
@@ -45,6 +45,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 @keyframes rise{to{opacity:1;transform:none}}
 .sub{margin:clamp(14px,2vw,26px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;}
 .sub i{font-style:normal;color:var(--dim);padding:0 .5em}
+.player.hp{position:absolute;z-index:2;margin:0;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.8)}
 #rib{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
 .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
 
@@ -152,7 +153,7 @@ body.cur,body.cur *{cursor:none!important}
 <div id="ring" class="cx"><span class="ci"></span></div><div id="cur" class="cx"><span class="pl"></span></div>
 <div id="star"><svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7b2cff"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs><g id="arms"></g><circle r="6" fill="#0a0a0b"/></svg></div>
 
-<nav><a class="mk" href="#top">MH</a><ul><li><a href="#reel">Reel</a></li><li><a href="#work">What I do</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+<nav><a class="mk" href="#top">MH</a><ul><li><a href="#top">Reel</a></li><li><a href="#work">What I do</a></li><li><a href="#contact">Contact</a></li></ul></nav>
 
 <div class="band-top" id="bandTop"></div>
 <div class="hero-in" id="head">
@@ -161,15 +162,11 @@ body.cur,body.cur *{cursor:none!important}
 </div>
 <div class="pin" id="pin"><header class="hero" id="top">
   <canvas id="rib" aria-hidden="true"></canvas>
+  <div class="player hp" id="reel"><button class="play" aria-label="Play reel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></button></div>
   <div class="cue" id="cue">Scroll</div>
 </header></div>
 
 <div class="after" id="after">
-<section class="band reel" id="reel"><div class="wrap">
-  <h2 class="rule" aria-label="Reel"><span class="track" id="reelTrack" aria-hidden="true"></span></h2>
-  <div class="player"><button class="play" aria-label="Play reel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></button></div>
-  <p class="note"><a href="https://youtu.be/2nOKlTw3d1g">Watch on YouTube ↗</a></p>
-</div></section>
 
 <section class="mq" aria-hidden="true">
   <div class="row a" id="rowA"></div>
@@ -187,7 +184,7 @@ body.cur,body.cur *{cursor:none!important}
 
 <section class="band contact" id="contact"><div class="wrap">
   <a class="big" id="mail" href="mailto:contact@matthealesound.com">contact@matthealesound.com</a>
-  <div class="links"><a href="https://www.linkedin.com/in/matthewheale">LinkedIn ↗</a><a href="#reel">Watch the reel ↑</a></div>
+  <div class="links"><a href="https://www.linkedin.com/in/matthewheale">LinkedIn ↗</a><a href="#top">Watch the reel ↑</a></div>
 </div></section>
 
 <footer><span>© 2026 Matt Heale</span><span>matthealesound.com</span></footer>
@@ -205,7 +202,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 /* seven ribbons on a fixed track: scrolling reels them up along their own curves, fading behind the name.
    Then the name rises with the page and docks under the nav. */
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
-const sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
+const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 let R=[],Wd=0,Ht=0,initTop=0,dockTop=0,big=1,cur=0,want=0,run=0;
 // lo-fi texture for the ribbons: fixed fine grain plus faint scanlines, laid only over ribbon pixels (no flicker or jitter)
 const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
@@ -225,16 +222,20 @@ const build=()=>{
  bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.scrollPaddingTop=(dockTop+hh+24)+'px';
  const oy=initTop+hh+(innerWidth<600?18:26);  // stripes start just under the subtitle
- const sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
- const cx=500,w=60,g=8,st=150,VH=460,fan=3.4,yTop=-40;
+ // reel player sits under the subtitle, covering the ribbons' straight run; they pour out from beneath it
+ const pad=innerWidth<600?16:Math.max(16,innerWidth*.05),room=Ht-oy;
+ const pw=Math.round(Math.min(Wd-2*pad,1240,room*(innerWidth<600?.5:.6)*16/9)),ph=Math.round(pw*9/16);
+ hp.style.width=pw+'px';hp.style.left=Math.round((Wd-pw)/2)+'px';hp.style.top=oy+'px';
+ const sy=room/460,Y=v=>oy+v*sy,X=v=>Wd/2+(v-500)*pw/468;
+ const cx=500,w=60,g=8,st=Math.min(400,(ph-2)/sy),VH=460,fan=3.4,yTop=-40;
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
   const L=[],Rr=[];
   for(let k=0;k<=60;k++){const y=yTop+(Y(st)-yTop)*k/60;L.push([X(x0),y]);Rr.push([X(x1),y]);}
   for(let k=1;k<=90;k++){const u=k/90;
-   L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);
-   Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}
+   L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+(VH-st)*.4,VH-(VH-st)*.4,VH,u))]);
+   Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+(VH-st)*.4,VH-(VH-st)*.4,VH,u))]);}
   const S=[0];for(let k=1;k<L.length;k++){const mx=(L[k][0]+Rr[k][0])/2-(L[k-1][0]+Rr[k-1][0])/2,my=L[k][1]-L[k-1][1];S.push(S[k-1]+Math.hypot(mx,my));}
   const k0=L.findIndex(q=>q[1]>=oy);
   R.push({L,Rr,S,s0:S[k0]-(L[k0][1]-oy),tot:S[S.length-1],c:C[i]});
@@ -250,7 +251,7 @@ const build=()=>{
  // the page starts scrolling once the middle ribbon has fully passed the line; the rest keep flowing as it scrolls
  const dStop=Math.min(...R.map(r=>r.DL));pin.style.height=(innerHeight+dStop/RATE)+'px';
  // pull the next section up so it rises in behind the ribbons, with no empty gap once they clear
- pin.style.marginBottom=(-Math.round(innerHeight*.42))+'px';
+ pin.style.marginBottom=(-Math.max(0,Math.round(Ht-(oy+hp.offsetHeight)-48)))+'px'; // content arrives just below the reel player
  R.off=oy-(initTop+sub.offsetTop+sub.offsetHeight); // gap between subtitle and the soft line, independent of scroll position
  want=cur=prog();draw();
 };
@@ -306,7 +307,7 @@ addEventListener('resize',()=>{topNow=-1;build();place();setHead()});build();pla
 if(document.fonts)document.fonts.ready.then(()=>{topNow=-1;build();place();setHead()});
 
 /* REEL marquee: enough copies to overfill the line, doubled so the loop is seamless */
-{const t=document.getElementById('reelTrack');const one='<span>REEL<i class="dot"></i></span>';t.innerHTML=one.repeat(8);}
+
 
 /* reel: poster until clicked, then the YouTube player (privacy-enhanced domain) */
 const pl=document.querySelector('.player');
