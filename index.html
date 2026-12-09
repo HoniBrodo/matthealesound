@@ -248,13 +248,14 @@ const build=()=>{
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
  ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,c:C[i],dir:-1,o:NS-1-i});ST.push({x:xr+i*(sw+sg),w:sw,c:C[3+i],dir:1,o:i});} // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
- T=Math.round(Ht*(mob?.7:.8));pin.style.height=(Ht+T)+'px';
+ if(mob)ST=[]; // phones: no side stripes, just the reel in the middle of the screen
+ T=mob?0:Math.round(Ht*.8);pin.style.height=(Ht+T)+'px';
  want=cur=prog();draw();
 };
 const prog=()=>Math.min(T,Math.max(0,scrollY));
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const draw=()=>{
- const q=cur/T;cue.style.opacity=Math.max(0,.8-q*4);
+ const q=T?cur/T:0;cue.style.opacity=Math.max(0,.8-q*4);
  rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  for(const s of ST){ // inner stripes leave first, outer ones last
   const t=ease(Math.min(1,Math.max(0,(q-s.o*.06)/.88)));const y=s.dir*t*(Ht+20);
