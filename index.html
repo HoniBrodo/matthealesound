@@ -45,7 +45,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
   color:#f4f1ec;text-shadow:-3px 0 rgba(255,40,60,.55),3px 0 rgba(0,230,255,.5),0 0 18px rgba(255,255,255,.35),0 0 48px rgba(255,255,255,.12)}
 .name span{display:inline-block;opacity:0;transform:translateY(30%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
-.sub{margin:clamp(14px,2vw,26px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;color:var(--a)}
+.sub{margin:clamp(6px,.7vw,12px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;color:var(--a)}
 .sub i{font-style:normal;color:var(--dim);padding:0 .5em}
 .hreel{position:relative;z-index:2;background:var(--bg);margin:0 auto;flex:none;max-width:100%}
 .hreel.hreel2{position:absolute;margin:0}
@@ -139,7 +139,7 @@ body.cur,body.cur *{cursor:none!important}
    Phones (<=600 wide) and tall desktop screens are untouched. */
 @media(min-width:601px) and (max-height:900px){
  .name{font-size:clamp(30px,min(8.4vw,11.5vh),150px)}
- .sub{font-size:clamp(15px,min(2.2vw,2.8vh),30px);margin-top:clamp(10px,1.6vh,26px)}
+ .sub{font-size:clamp(15px,min(2.2vw,2.8vh),30px);margin-top:clamp(4px,.6vh,10px)}
  .band{padding:clamp(48px,min(8vw,9vh),120px) max(8vw,16px)}
  .rule{font-size:clamp(24px,min(4.6vw,5.8vh),62px)!important;padding:16px 0}
  .row{font-size:clamp(24px,min(3.7vw,4.8vh),53px)}
@@ -236,7 +236,7 @@ const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;
 const build=()=>{
  fitName();
  const mob=innerWidth<600;
- const lowH=!mob&&svh.offsetHeight<=520;dockTop=mob?54:lowH?8:62;head.style.transform=`translateY(${dockTop}px)`;
+ const lowH=!mob&&svh.offsetHeight<=520;dockTop=mob?54:lowH?8:42;head.style.transform=`translateY(${dockTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
