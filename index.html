@@ -354,6 +354,8 @@ addEventListener('resize',onRs);build();lastH=svh.offsetHeight;
 // phones report the new size in steps while rotating, so lay out again once it has settled
 let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;onRs();setTimeout(()=>{lastH=-1;onRs()},350)},120)};
 addEventListener('orientationchange',settle);
+// a services row opening or closing moves the footer: redraw so the stripes follow it, frame by frame
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!MOB)draw()}).observe(document.querySelector('.after'));
 if(document.fonts)document.fonts.ready.then(build);
 
 /* REEL marquee: enough copies to overfill the line, doubled so the loop is seamless */
