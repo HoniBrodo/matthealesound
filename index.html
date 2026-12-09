@@ -223,7 +223,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-let ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
+let FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
 const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
@@ -238,7 +238,7 @@ const build=()=>{
  fitName();
  const mob=innerWidth<600;
  const lowH=!mob&&svh.offsetHeight<=520;dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
- const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;solidH=solid+fade;
+ const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;FD=fade;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
  Wd=document.documentElement.clientWidth||innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
@@ -338,7 +338,7 @@ const draw=()=>{
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  if(MOB)hideTop();
  else if(ST.length){ // desktop: stripes fade out toward the bottom of the screen, and end at the footer's line
-  const ft=document.querySelector('footer').getBoundingClientRect().top,by=Math.min(Ht,ft),fh=Math.min(110,Ht*.14),g=rc.createLinearGradient(0,by-fh,0,by);
+  const ft=document.querySelector('footer').getBoundingClientRect().top,by=Math.min(Ht,ft),fh=FD,g=rc.createLinearGradient(0,by-fh,0,by);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');
   rc.globalCompositeOperation='destination-out';rc.fillStyle=g;rc.fillRect(0,by-fh,Wd,fh);rc.fillStyle='#000';rc.fillRect(0,by,Wd,Ht-by+1);rc.globalCompositeOperation='source-over';}
 };
