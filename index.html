@@ -238,8 +238,8 @@ const build=()=>{
  // ribbon zone: pins under the docked name; scrolling reels the ribbons up and off, revealing the bio beneath
  Wd=rib.clientWidth;Ht=rib.clientHeight;const dpr=devicePixelRatio||1;
  rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
- const oy=0,sy=Ht/460,Y=v=>v*sy,X=v=>Wd/2+(v-500)*pw/420;
- const cx=500,w=60,g=0,st=150,VH=460,fan=3.4,yTop=-40;
+ const oy=0,sy=Ht/460,Y=v=>v*sy,X=v=>Wd/2+(v-500)*pw/438;
+ const cx=500,w=60,g=3,st=150,VH=460,fan=3.4,yTop=-40;
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan;
@@ -280,7 +280,7 @@ const draw=()=>{
   for(let k=ka;k<kb;k++)P.lineTo(r.L[k][0],r.L[k][1]);
   P.lineTo(lb[0],lb[1]);P.lineTo(rb[0],rb[1]);
   for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);
-  P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);rc.strokeStyle=r.c;rc.lineWidth=1;rc.stroke(P);r.P=P; // stroke closes hairline seams between touching ribbons
+  P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);r.P=P;
  }
  // the bio rides up right under the ribbons' tails, then settles in place
  if(window.bioFollow)bioFollow(tail);
