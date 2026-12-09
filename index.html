@@ -223,7 +223,7 @@ let solidH=0;
 const build=()=>{
  fitName();
  const mob=innerWidth<600;
- initTop=Math.round(innerHeight*(mob?.14:.1));dockTop=mob?54:62;
+ dockTop=mob?54:62;initTop=dockTop; // name sits in its docked spot from the start
  head.style.transform=`translateY(${initTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+16,fade=mob?22:60;solidH=solid;bandTop.style.height=(solid+fade)+'px';
  document.documentElement.style.setProperty('--hd',solid+'px');
@@ -303,7 +303,7 @@ let topNow=-1,topWant=0;
 const ease=t=>t*t*(3-2*t);
 const place=()=>{topWant=Math.max(dockTop,initTop-scrollY);if(topNow<0)topNow=topWant;}; // name rides up with the reel, then docks
 const setHead=()=>{head.style.transform=`translateY(${topNow.toFixed(2)}px)`;
- bandTop.style.opacity=Math.min(1,Math.max(0,(initTop-topNow)/Math.max(1,initTop-dockTop)));};
+ bandTop.style.opacity=1;};
 // is a screen point over a visible ribbon? (used by the cursor)
 window.overRib=(x,y)=>{const hb=rib.getBoundingClientRect(),px=x-hb.left,py=y-hb.top,hz=hide();if(py>hz[0]-20&&py<hz[1]+20)return false;
  return R.some(r=>r.P&&rc.isPointInPath(r.P,px,py));};
