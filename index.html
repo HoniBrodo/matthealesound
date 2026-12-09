@@ -230,14 +230,16 @@ const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;co
 let texP=null;
 const fitName=()=>{nm.style.fontSize='';const avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2,w=nm.getBoundingClientRect().width;
  if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
+// layout height = the screen with the browser bars showing (100svh), so nothing jumps when the address bar slides away
+const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svh);
 const build=()=>{
  fitName();
  const mob=innerWidth<600;
- const lowH=!mob&&innerHeight<=520;dockTop=mob?54:lowH?40:62;head.style.transform=`translateY(${dockTop}px)`;
+ const lowH=!mob&&svh.offsetHeight<=520;dockTop=mob?54:lowH?40:62;head.style.transform=`translateY(${dockTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
- Wd=innerWidth;Ht=innerHeight;const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rc.setTransform(dpr,0,0,dpr,0,0);
+ Wd=innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
  // stripes hug the page edges
  const sw=mob?9:Math.round(Math.min(92,Math.max(30,Wd*.044))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
  const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
@@ -331,10 +333,11 @@ const loop=()=>{cur+=(want-cur)*.14;if(Math.abs(want-cur)<.3)cur=want;draw();
  if(cur!==want)requestAnimationFrame(loop);else run=0;};
 const kick=()=>{if(!run){run=1;requestAnimationFrame(loop)}};
 addEventListener('scroll',()=>{lift();want=prog();kick()},{passive:true});
-addEventListener('resize',build);build();
+let lastW=innerWidth,lastH=0;const onRs=()=>{const h=svh.offsetHeight;if(innerWidth===lastW&&h===lastH)return;lastW=innerWidth;lastH=h;build()}; // address bar showing/hiding changes nothing
+addEventListener('resize',onRs);build();lastH=svh.offsetHeight;
 // phones report the new size in steps while rotating, so lay out again once it has settled
-let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{build();setTimeout(build,350)},120)};
-addEventListener('orientationchange',settle);addEventListener('resize',settle);
+let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;onRs();setTimeout(()=>{lastH=-1;onRs()},350)},120)};
+addEventListener('orientationchange',settle);
 if(document.fonts)document.fonts.ready.then(build);
 
 /* REEL marquee: enough copies to overfill the line, doubled so the loop is seamless */
