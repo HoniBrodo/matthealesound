@@ -162,7 +162,7 @@ body.cur,body.cur *{cursor:none!important}
 #rib{position:fixed;inset:0;width:100%;height:100%;z-index:28;pointer-events:none}
 .hero .cue{top:auto}
 #about{padding-top:clamp(40px,6vw,96px)}
-@media(min-width:601px){.say{max-width:none}} /* bio runs the full width of the services list below it */
+@media(min-width:601px){.say{max-width:none}nav ul{display:none}} /* desktop: no nav words, the name sits at the top */ /* bio runs the full width of the services list below it */
 @media(max-width:600px){#about{padding-top:18px}}
 @media(max-width:600px){.hreel .rule{padding:7px 0}}
 @media(min-width:601px) and (max-height:520px){.hreel .rule{font-size:clamp(12px,4vh,20px)!important;padding:4px 0}#cue{font-size:10px}.sub{margin-top:4px}nav{padding-top:10px!important;padding-bottom:10px!important}nav ul{display:none}.say{margin:0 auto}} /* phones on their side */
@@ -229,14 +229,15 @@ const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;co
  for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
  x.putImageData(im,0,0);x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<192;y+=3)x.fillRect(0,y,192,1);return t;})();
 let texP=null;
-const fitName=()=>{nm.style.fontSize='';const avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2,w=nm.getBoundingClientRect().width;
+const fitName=()=>{nm.style.fontSize='';const mk=document.querySelector('nav .mk').getBoundingClientRect(),w=nm.getBoundingClientRect().width;
+ let avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2;if(innerWidth>600)avail=Math.min(avail,innerWidth-2*(mk.right+20)); // desktop: the name sits beside the MH mark, never over it
  if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
 // layout height = the screen with the browser bars showing (100svh), so nothing jumps when the address bar slides away
 const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svh);
 const build=()=>{
  fitName();
  const mob=innerWidth<600;
- const lowH=!mob&&svh.offsetHeight<=520;dockTop=mob?54:lowH?8:42;head.style.transform=`translateY(${dockTop}px)`;
+ const lowH=!mob&&svh.offsetHeight<=520;dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
