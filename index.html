@@ -386,6 +386,21 @@ let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;on
 addEventListener('orientationchange',settle);
 // keep the M/H badges bobbing while they're still on show (desktop, before the stripes have covered them)
 const bob=()=>{if(!MOB&&ST.length&&scrollY<T&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
+// smooth mouse-wheel scrolling (desktop): each wheel notch eases the page toward its target instead of jumping ~100px,
+// so the stripes, words and badges glide like they do when dragging the scrollbar. Ctrl+wheel (zoom), sideways and
+// phones keep the browser's own behaviour; dragging the scrollbar or using keys mid-glide cancels it.
+{let tgt=null,last=0,tp=0,run=false;const maxY=()=>document.documentElement.scrollHeight-innerHeight;
+ const step=t=>{if(tgt===null){run=false;return}
+  if(Math.abs(scrollY-last)>2){tgt=null;run=false;return} // something else moved the page
+  const dt=Math.min(.05,(t-(tp||t))/1000)||1/60;tp=t;tgt=Math.min(Math.max(0,tgt),maxY());
+  const k=1-Math.exp(-dt*9),d=tgt-scrollY,ny=Math.abs(d)<1.5?tgt:scrollY+Math.sign(d)*Math.max(1,Math.abs(d)*k);
+  scrollTo({top:ny,behavior:'instant'});last=scrollY;
+  if(ny===tgt){tgt=null;run=false;return}requestAnimationFrame(step)};
+ addEventListener('wheel',e=>{if(innerWidth<=600||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  let el=e.target;while(el&&el!==document.body){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return;el=el.parentElement} // let inner scrollers be
+  e.preventDefault();const d=e.deltaMode===1?e.deltaY*40:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY;
+  if(tgt===null)tgt=scrollY;tgt=Math.min(Math.max(0,tgt+d),maxY());
+  if(!run){run=true;last=scrollY;tp=0;requestAnimationFrame(step)}},{passive:false});}
 // a services row opening or closing moves the footer: redraw so the stripes follow it, frame by frame
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!MOB)draw()}).observe(document.querySelector('.after'));
 if(document.fonts)document.fonts.ready.then(build);
