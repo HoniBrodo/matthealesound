@@ -242,7 +242,7 @@ const build=()=>{
  // first screen: name, top REEL banner, the biggest video that fits between the stripes, bottom REEL banner, scroll prompt
  const gap=mob?3:16,cueH=mob?40:46,oy0=solidH+(mob?6:10),bh=ht.offsetHeight;
  const avail=Ht-oy0-2*bh-2*gap-cueH;
- const pw=Math.round(Math.min(Wd-2*(mob?8:clear),avail*16/9)),ph=Math.round(pw*9/16),sp=mob?Math.min(28,Math.max(0,avail-ph)/2):Math.max(0,avail-ph)/2; // phones: near full width, sitting high
+ const pw=Math.round(Math.min(Wd-2*(mob?Math.max(16,Wd*.05):clear),avail*16/9)),ph=Math.round(pw*9/16),sp=mob?Math.min(28,Math.max(0,avail-ph)/2):Math.max(0,avail-ph)/2; // phones: near full width, sitting high
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+14)+'px';
@@ -252,9 +252,10 @@ const build=()=>{
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
  MOB=mob;rib.style.zIndex=mob?1:'';hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
  if(mob){ST=[];buildRib();T=Math.round(big/MRATE);}else T=Math.round(Ht*.8);
- pin.style.height=(Ht+T)+'px';
- // phones: the bio rises in just under the scroll prompt while the last ribbons are still leaving
- pin.style.marginBottom=mob?-Math.max(0,Math.round(Ht-(parseFloat(cue.style.top)+40)))+'px':'';
+ // phones: the reel block is only as tall as it needs to be, so the bio rises up under it while the ribbons leave
+ // and comes to rest just below the bottom banner (it never covers it)
+ const heroH=mob?Math.round(parseFloat(cue.style.top)+30):Ht;hero.style.height=mob?heroH+'px':'';
+ pin.style.height=(heroH+T)+'px';pin.style.marginBottom='';
  want=cur=prog();draw();
 };
 const prog=()=>Math.min(T,Math.max(0,scrollY));
