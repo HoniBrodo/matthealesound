@@ -162,6 +162,7 @@ body.cur,body.cur *{cursor:none!important}
 #rib{position:fixed;inset:0;width:100%;height:100%;z-index:28;pointer-events:none}
 .hero .cue{top:auto}
 #about{padding-top:clamp(40px,6vw,96px)}
+@media(max-width:600px){#about{padding-top:18px}}
 @media(max-width:600px){.hreel .rule{padding:7px 0}}
 </style>
 </head>
@@ -254,7 +255,7 @@ const build=()=>{
  if(mob){ST=[];buildRib();T=Math.round(big/MRATE);}else T=Math.round(Ht*.8);
  // phones: the reel block is only as tall as it needs to be, so the bio rises up under it while the ribbons leave
  // and comes to rest just below the bottom banner (it never covers it)
- const heroH=mob?Math.round(parseFloat(cue.style.top)+30):Ht;hero.style.height=mob?heroH+'px':'';
+ heroHG=mob?Math.round(parseFloat(cue.style.top)+30):Ht;const heroH=mob?Math.round(parseFloat(cue.style.top)+30):Ht;hero.style.height=mob?heroH+'px':'';
  pin.style.height=(heroH+T)+'px';pin.style.marginBottom='';
  // phones: the bio travels a little faster than the scroll while the ribbons reel up, so its first line is waiting just
  // below the screen on load and shows as soon as scrolling starts; it still lands exactly under the bottom banner
@@ -263,10 +264,13 @@ const build=()=>{
  want=cur=prog();draw();
 };
 const prog=()=>Math.min(T,Math.max(0,scrollY));
-const lift=()=>{aft.style.transform=AO?'translateY('+(-AO*(1-prog()/T)).toFixed(1)+'px)':''};
+const lift=()=>{ // phones: the bio follows right under the ribbon ends as they reel up, landing under the bottom banner
+ if(!MOB){aft.style.transform='';return}
+ const nat=pin.offsetTop+pin.offsetHeight-scrollY,want=Math.max(heroHG,tip+6);
+ aft.style.transform='translateY('+Math.min(0,want-nat).toFixed(1)+'px)'};
 /* phone ribbons (the original look): seven ribbons on a fixed track, straight then fanning out; scrolling reels them
    up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
-let MOB=false,R=[],big=1;const MRATE=2.2;
+let MOB=false,R=[],big=1,tip=0,heroHG=0;const MRATE=2.2;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
 const buildRib=()=>{
  const oy=solidH,sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
@@ -287,9 +291,9 @@ const buildRib=()=>{
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
  const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
 const drawRib=q=>{
- const D=q*big;
+ const D=q*big;tip=0;
  for(const r of R){const d=r.f(D),a=Math.max(0,r.s0-D),b=r.tot-d;if(b<=a)continue;
-  const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b),P=new Path2D();P.moveTo(la[0],la[1]);
+  const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b),P=new Path2D();tip=Math.max(tip,lb[1],rb[1]);P.moveTo(la[0],la[1]);
   for(let k=ka;k<kb;k++)P.lineTo(r.L[k][0],r.L[k][1]);P.lineTo(lb[0],lb[1]);P.lineTo(rb[0],rb[1]);
   for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);}
 };
@@ -305,7 +309,7 @@ const draw=()=>{
  for(const s of ST){ // inner stripes leave first, outer ones last
   const t=ease(Math.min(1,Math.max(0,(q-s.o*.06)/.88)));const y=s.dir*t*(Ht+20);
   s.y=y;rc.fillStyle=s.c;rc.fillRect(s.x,y,s.w,Ht);}
- if(MOB)drawRib(q);
+ if(MOB){drawRib(q);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  if(MOB)hideTop();
