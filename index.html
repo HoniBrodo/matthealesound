@@ -342,7 +342,7 @@ const draw=()=>{
  if(run>0)for(const s of ST)if(s.word){
   const fs=Math.round(s.cw*.62);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw/2,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
-  const t=s.word.toUpperCase()+'  •  ',tw=rc.measureText(t).width;rc.globalAlpha=.85;rc.fillStyle='#0d0b12';
+  const t=s.word.toUpperCase()+'  •  ',tw=rc.measureText(t).width;rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
   if(s.up){const h=Ht+4-run;for(let y=h>0?h:h-Math.ceil(h/tw)*tw;y<Ht;y+=tw)rc.fillText(t,y,0);}
   else{const h=solidH-4+run;let y=h-tw;if(y>Ht)y-=Math.ceil((y-Ht)/tw)*tw;for(;y>-tw;y-=tw)rc.fillText(t,y,0);}
   rc.restore();}
