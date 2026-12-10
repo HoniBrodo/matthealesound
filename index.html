@@ -492,7 +492,9 @@ lis.forEach(li=>{li.addEventListener('focus',()=>{if(li.matches(':focus-visible'
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;document.body.classList.add('cur');mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';cur.style.transform=ring.style.transform=`translate(${mx}px,${my}px)`});
  const HOV='a,button,.svc li,.player,.mq';
  let ovEl=false;const setH=()=>{const h=ovEl; /* only clickable things change the cursor (not the name or the stripes) */cur.classList.toggle('hov',h);ring.classList.toggle('hov',h)};
- addEventListener('pointerover',e=>{ovEl=!!e.target.closest(HOV);setH()});
+ addEventListener('pointerover',e=>{if(e.target.tagName==='IFRAME'){document.body.classList.remove('cur');return} // the playing video takes the mouse (its own cursor shows): hide ours so it can't freeze at the edge
+  ovEl=!!e.target.closest(HOV);setH()});
+ addEventListener('blur',()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME')document.body.classList.remove('cur')});
  addEventListener('pointermove',setH);addEventListener('scroll',setH,{passive:true});
  document.addEventListener('pointerleave',()=>document.body.classList.remove('cur'));
 }
