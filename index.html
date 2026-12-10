@@ -265,7 +265,7 @@ const build=()=>{
  const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
  const xl2=sv.left-gm-room,xr2=sv.right+gm;
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
- ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:xl2+i*(tw+sg),w2:tw,p:i/6,v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:xr2+i*(tw+sg),w2:tw,p:(3+i)/6,v:RV[i]});}{const W=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'],LR=[0,2,4,6,1,3,5,7]; // left to right across the page
+ ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:xl2+i*(tw+sg),w2:tw,p:i/(2*NS-1),v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:xr2+i*(tw+sg),w2:tw,p:(NS+i)/(2*NS-1),v:RV[i]});}{const W=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'],LR=[0,2,4,6,1,3,5,7]; // left to right across the page
  LR.forEach((k,n)=>{ST[k].word=W[n];ST[k].up=n<4});} // four a side: purple half left, orange half right
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
@@ -350,7 +350,7 @@ const draw=()=>{
    mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
    rc.restore();});}
  for(const s of ST){
-  const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);
+  const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p);
   // stripes arrive with their words: the leading edge rides in from below (left side) or above (right side)
   if(s.up){const h=Math.max(0,Ht+4-RUN);if(h<Ht)rc.fillRect(x,h,w,Ht-h);}else{const h=Math.min(Ht,solidH-FD-4+RUN);if(h>0)rc.fillRect(x,0,w,h);}}
  // words on the stripes: conveyor belts, alternating up / down stripe by stripe. Each belt's first word waits just
