@@ -58,6 +58,8 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 
 /* reel */
 .after{position:relative;z-index:2;background:var(--bg)}
+.wave{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;display:none}
+@media(min-width:601px){.wave{display:block}}
 .reel{padding-top:clamp(24px,3vw,40px)}
 .reel h2,.h2{font:800 clamp(32px,5vw,52px)/1.05 Syne,sans-serif;margin:0 0 24px;text-wrap:balance}
 .rule{font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif!important;letter-spacing:normal;text-transform:uppercase;margin:0 0 28px!important;padding:22px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
@@ -189,7 +191,7 @@ body.cur,body.cur *{cursor:none!important}
 <canvas id="rib" aria-hidden="true"></canvas>
 
 <div class="after" id="after">
-<section class="band" id="about"><div class="wrap">
+<section class="band" id="about" style="position:relative"><canvas class="wave" id="wave" aria-hidden="true"></canvas><div class="wrap">
   <p class="say" id="say">Hi. I'm Matt, a sound designer based in Sheffield, UK. I've been professionally making audio for video games for over two years with a focus on cinematic sound design. I believe that all games big and small, benefit from high quality sound design that is both informative and expressive.</p>
 </div></section>
 
@@ -425,6 +427,24 @@ const fitMail=()=>{mail.style.fontSize='100px';const w=mail.parentElement.client
 addEventListener('resize',fitMail);fitMail();if(document.fonts)document.fonts.ready.then(fitMail);
 
 /* the gap below the services list matches the gap above it (bio to list) */
+/* a Wilhelm-scream style waveform in the gap between the reel and the bio (desktop): mirrored bars, purple to orange.
+   Envelope is a stylised take on the scream (sharp onset, wavering cry, second louder burst, falling tail). */
+const WV=(()=>{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,N=150,a=[];
+ for(let i=0;i<N;i++){const t=i/(N-1);
+  let e=t<.04?t/.04:t<.42?.72+.12*Math.sin(t*38)+.06*Math.sin(t*91):t<.5?.72-(t-.42)*2.6:t<.56?.5+(t-.5)*8:t<.8?1-.1*Math.sin((t-.56)*30)-(t-.56)*.5:Math.max(.03,.84*Math.pow(1-(t-.8)/.2,1.6));
+  a.push(Math.max(.03,e*(.72+.28*rnd())));}return a})();
+const drawWave=()=>{const cv=document.getElementById('wave'),ab=document.getElementById('about'),sv=document.getElementById('say'),hr=document.getElementById('hreel');
+ if(!cv||innerWidth<=600)return;
+ // the gap's final size, as it is once the reel lets go of the screen (the reel is pinned until scroll T)
+ const sy=Math.max(0,scrollY),hb=hr.getBoundingClientRect().bottom,st=sv.getBoundingClientRect().top-(sy<T?T-sy:0),gap=st-hb;
+ const w=sv.getBoundingClientRect().width,h=Math.max(24,Math.min(110,gap*.5)),dpr=devicePixelRatio||1;
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
+ cv.style.top=(sv.getBoundingClientRect().top-ab.getBoundingClientRect().top-gap/2-h/2)+'px';
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const g=c.createLinearGradient(0,0,w,0);C.forEach((col,i)=>g.addColorStop(i/(C.length-1),col));c.fillStyle=g;
+ const n=WV.length,pitch=w/n,bw=Math.max(1.5,pitch*.55);
+ WV.forEach((v,i)=>{const bh=Math.max(bw,v*h);c.beginPath();c.roundRect(i*pitch+(pitch-bw)/2,(h-bh)/2,bw,bh,bw/2);c.fill();});};
+addEventListener('resize',()=>setTimeout(drawWave,120));setTimeout(drawWave,60);if(document.fonts)document.fonts.ready.then(()=>setTimeout(drawWave,120));
 const evenGap=()=>{const pinEl=document.getElementById('pin'),zone=document.getElementById('zone'),stage=document.getElementById('stage'),
  work=document.getElementById('work'),contact=document.getElementById('contact'),list=document.getElementById('svc');
  const bioBottom=document.getElementById('say').getBoundingClientRect().bottom+scrollY;
