@@ -494,6 +494,11 @@ lis.forEach(li=>{li.addEventListener('focus',()=>{if(li.matches(':focus-visible'
  let ovEl=false;const setH=()=>{const h=ovEl; /* only clickable things change the cursor (not the name or the stripes) */cur.classList.toggle('hov',h);ring.classList.toggle('hov',h)};
  addEventListener('pointerover',e=>{if(e.target.tagName==='IFRAME'){document.body.classList.remove('cur');return} // the playing video takes the mouse (its own cursor shows): hide ours so it can't freeze at the edge
   ovEl=!!e.target.closest(HOV);setH()});
+ // the mouse going into the video (or out of the window) shows up as a pointerout with nowhere to go: hide ours then too,
+ // and never draw ours over the video's own area while it's playing
+ addEventListener('pointerout',e=>{if(!e.relatedTarget)document.body.classList.remove('cur')});
+ addEventListener('pointermove',e=>{const f=document.querySelector('#reel iframe');if(!f)return;const r=f.getBoundingClientRect();
+  if(e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2)document.body.classList.remove('cur')});
  addEventListener('blur',()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME')document.body.classList.remove('cur')});
  addEventListener('pointermove',setH);addEventListener('scroll',setH,{passive:true});
  document.addEventListener('pointerleave',()=>document.body.classList.remove('cur'));
