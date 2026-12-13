@@ -15,6 +15,7 @@
    PICTURE: glowing MATT HEALE over the seven fanning stripes
    COLOUR and TYPE: black, white, purple #7b2cff to orange #ff5a36; Syne 800 + Inter
    LAYOUT: full-bleed hero, reel, marquees, statement, services, contact */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* no mobile font boosting: keeps the bio the size we set */
 :root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#b33cc4;--ag:linear-gradient(90deg,#7b2cff,#ff5a36);--line:#26232b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -334,6 +335,8 @@ const pal=u=>{u=((u%2)+2)%2;if(u>1)u=2-u;const f=u*6,i=Math.min(5,Math.floor(f))
  return 'rgb('+A.map((a,j)=>Math.round(a+(B[j]-a)*k)).join(',')+')'};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const draw=()=>{
+ // desktop / sideways: the edge stripes always run the full screen height, whatever the address bar or a rotation did
+ if(!MOB&&ST.length&&Math.abs(innerHeight-Ht)>1){Ht=innerHeight;const dpr=devicePixelRatio||1;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);}
  const q=T?cur/T:0;cue.style.opacity=Math.max(0,.8-q*4);
  rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  // desktop: the stripes stay beside the reel; scrolling slides their colours along the purple-orange scale
