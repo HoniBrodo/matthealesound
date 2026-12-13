@@ -343,7 +343,7 @@ const draw=()=>{
  if(ST.length&&!MOB){
   const tm=performance.now()/1000;
   [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
-   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC-Math.max(0,sy-T)+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they leave with the reel once the page moves
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
    if(cy+rad*1.5<0)return;rc.save();
    rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
@@ -386,7 +386,7 @@ addEventListener('resize',onRs);build();lastH=svh.offsetHeight;
 let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;onRs();setTimeout(()=>{lastH=-1;onRs()},350)},120)};
 addEventListener('orientationchange',settle);
 // keep the M/H badges bobbing while they're still on show (desktop, before the stripes have covered them)
-const bob=()=>{if(!MOB&&ST.length&&scrollY<T&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
+const bob=()=>{if(!MOB&&ST.length&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
 // smooth mouse-wheel scrolling (desktop): each wheel notch eases the page toward its target instead of jumping ~100px,
 // so the stripes, words and badges glide like they do when dragging the scrollbar. Ctrl+wheel (zoom), sideways and
 // phones keep the browser's own behaviour; dragging the scrollbar or using keys mid-glide cancels it.
