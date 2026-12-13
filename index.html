@@ -225,6 +225,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
+const SPR=window.__spr=[{x:0,v:0,k:95,z:.32},{x:0,v:0,k:70,z:.28}]; // M/H elastic springs (see bob below)
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
 let MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
@@ -343,7 +344,7 @@ const draw=()=>{
  if(ST.length&&!MOB){
   const tm=performance.now()/1000;
   [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
-   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
    if(cy+rad*1.5<0)return;rc.save();
    rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
@@ -386,7 +387,15 @@ addEventListener('resize',onRs);build();lastH=svh.offsetHeight;
 let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;onRs();setTimeout(()=>{lastH=-1;onRs()},350)},120)};
 addEventListener('orientationchange',settle);
 // keep the M/H badges bobbing while they're still on show (desktop, before the stripes have covered them)
-const bob=()=>{if(!MOB&&ST.length&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
+// elastic: the M and H hang on springs from the screen. Scrolling leaves them behind for a moment (they're dragged
+// along with the page), then they spring back with a little overshoot once you stop. Each has its own spring so they
+// never move as one.
+let sprY=scrollY,sprT=0;
+const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scrollY-sprY;sprY=scrollY;
+ for(const s of SPR){s.x-=dy*.45;const lim=110;if(Math.abs(s.x)>lim)s.x=Math.sign(s.x)*(lim+(Math.abs(s.x)-lim)*.3); // the band stiffens as it stretches
+  const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const a=-s.k*s.x-2*s.z*Math.sqrt(s.k)*s.v;s.v+=a*h;s.x+=s.v*h;}
+  if(Math.abs(s.x)<.05&&Math.abs(s.v)<.05){s.x=0;s.v=0}}
+ if(!MOB&&ST.length&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
 // smooth mouse-wheel scrolling (desktop): each wheel notch eases the page toward its target instead of jumping ~100px,
 // so the stripes, words and badges glide like they do when dragging the scrollbar. Ctrl+wheel (zoom), sideways and
 // phones keep the browser's own behaviour; dragging the scrollbar or using keys mid-glide cancels it.
