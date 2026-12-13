@@ -279,7 +279,7 @@ const build=()=>{
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
   for(let k=1;k<=400;k++){const q=k/400;drawRib(q);if(tip<=CUT){QE=q;break}}
-  T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.8);
+  T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.4); // desktop hold: the reel stays put for 40% of a screen of scrolling, then the page moves
  // phones: the reel block is only as tall as it needs to be, so the bio rises up under it while the ribbons leave
  // and comes to rest just below the bottom banner (it never covers it)
  heroHG=mob?Math.round(parseFloat(cue.style.top)+30):Ht;const heroH=mob?Math.round(parseFloat(cue.style.top)+30):Ht;hero.style.height=mob?heroH+'px':'';
