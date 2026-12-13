@@ -15,7 +15,10 @@
    PICTURE: glowing MATT HEALE over the seven fanning stripes
    COLOUR and TYPE: black, white, purple #7b2cff to orange #ff5a36; Syne 800 + Inter
    LAYOUT: full-bleed hero, reel, marquees, statement, services, contact */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* no mobile font boosting: keeps the bio the size we set */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* sideways phones: type follows the screen height in the same proportions as desktop (no big minimum sizes) */
+.lowh .say{font-size:max(14px,4.4vh)!important}.lowh .svc h3{font-size:max(14px,5.8vh)!important}.lowh .svc .ar{font-size:max(14px,4vh)!important}
+.lowh .svc .n{font-size:max(10px,2.6vh)}.lowh .svc .body p{font-size:max(12px,3.4vh)}.lowh .links{font-size:max(11px,3vh)} /* no mobile font boosting: keeps the bio the size we set */
 :root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#b33cc4;--ag:linear-gradient(90deg,#7b2cff,#ff5a36);--line:#26232b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -242,7 +245,7 @@ const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;
 const build=()=>{
  fitName();
  const mob=innerWidth<600;
- const lowH=!mob&&svh.offsetHeight<=520;LOWH=lowH;dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
+ const lowH=!mob&&svh.offsetHeight<=520;LOWH=lowH;document.documentElement.classList.toggle('lowh',lowH);dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;FD=fade;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
@@ -266,7 +269,7 @@ const build=()=>{
 
  // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
  // the text column is as wide as the reel (plus the stripe gap), so the stripes hug the reel and run down beside the text
- const gm0=Math.max(12,Math.round(sw*.25));document.documentElement.style.setProperty('--cw',mob?'':Math.round(pw+2*(gv-gm0))+'px');
+ const gm0=Math.max(12,Math.round(sw*.25));document.documentElement.style.setProperty('--cw',mob?'':Math.round(lowH?Math.max(pw+2*(gv-gm0),Wd*.56):pw+2*(gv-gm0))+'px'); // sideways phones: the text column takes the same share of the width as on desktop
  const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
  const xl2=sv.left-gm-room,xr2=sv.right+gm;
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
@@ -347,7 +350,7 @@ const draw=()=>{
  if(ST.length&&!MOB){
   const tm=performance.now()/1000;
   [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
-   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=Math.min((x1-x0)*.33,Ht*.09),cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
    if(cy+rad*1.5<0)return;rc.save();
    rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
