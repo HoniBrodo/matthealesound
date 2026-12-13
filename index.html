@@ -225,7 +225,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-const SPR=window.__spr=[{x:0,v:0,k:190,z:.36},{x:0,v:0,k:150,z:.33}]; // M/H elastic springs (see bob below)
+const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1},{x:0,v:0,k:150,z:.33,a:0,d:-1}];let sprIdle=0; // M/H elastic springs (see bob below)
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
 let MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
@@ -350,8 +350,8 @@ const draw=()=>{
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
     if(blur){rc.shadowColor=col;rc.shadowBlur=blur;}
     rc.beginPath();rc.arc(0,0,rad-rc.lineWidth/2,0,Math.PI*2);rc.stroke();rc.fillText(ch,0,rad*.04);rc.restore();};
-   // three quarters of a turn over the whole page, top to bottom
-   const pr=Math.min(1,Math.max(0,sy/Math.max(1,document.documentElement.scrollHeight-innerHeight))),ang=dir*1.5*Math.PI*pr;
+   // scrolling turns them (3/4 turn per page); once you stop they slowly turn back to face you (see bob below)
+   const ang=SPR[dir>0?0:1].a;
    mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
    rc.restore();});}
  for(const s of ST){
@@ -391,8 +391,12 @@ addEventListener('orientationchange',settle);
 // along with the page), then they spring back with a little overshoot once you stop. Each has its own spring so they
 // never move as one.
 let sprY=scrollY,sprT=0;
-const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scrollY-sprY;sprY=scrollY;
- for(const s of SPR){s.x-=Math.max(-25,Math.min(25,dy*.4));const cl=(a,m)=>Math.max(-m,Math.min(m,a)); // a fast flick can only pull so hard in one frame
+const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scrollY-sprY;sprY=scrollY;sprIdle=dy?0:sprIdle+dt;const pg=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ for(const s of SPR){
+  if(dy)s.a+=s.d*1.5*Math.PI*dy/pg; // scroll turns the coin
+  else if(sprIdle>.15){const home=Math.round(s.a/(2*Math.PI))*2*Math.PI,e=home-s.a; // stopped: drift back to face-on, slowly, then stop
+   s.a=Math.abs(e)<.002?home:s.a+e*(1-Math.exp(-dt*1.6));}
+  s.x-=Math.max(-25,Math.min(25,dy*.4));const cl=(a,m)=>Math.max(-m,Math.min(m,a)); // a fast flick can only pull so hard in one frame
   const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const a=-s.k*s.x-2*s.z*Math.sqrt(s.k)*s.v;s.v=cl(s.v+a*h,700);s.x=cl(s.x+s.v*h,60);} // hard caps: never faster than 700px/s, never more than 60px from home
   if(Math.abs(s.x)<.05&&Math.abs(s.v)<.05){s.x=0;s.v=0}}
  if(!MOB&&ST.length&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
