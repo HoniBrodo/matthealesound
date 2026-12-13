@@ -392,7 +392,11 @@ let lastW=innerWidth,lastH=0;const onRs=()=>{const h=svh.offsetHeight;if(innerWi
 addEventListener('resize',onRs);build();lastH=svh.offsetHeight;
 // phones report the new size in steps while rotating, so lay out again once it has settled
 let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;onRs();setTimeout(()=>{lastH=-1;onRs()},350)},120)};
-addEventListener('orientationchange',settle);
+addEventListener('orientationchange',settle);if(screen.orientation)screen.orientation.addEventListener('change',settle);
+let setW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==setW){setW=innerWidth;settle()}}); // any width change (rotation, split screen): lay out again once it settles
+// safety net: if the sideways-phone layout doesn't match the screen we're on (a rotation measured mid-turn), redo it
+addEventListener('scroll',()=>{const lw=innerWidth>600&&svh.offsetHeight<=520;if(lw!==LOWH){lastH=-1;onRs()}},{passive:true});
+addEventListener('pageshow',()=>{lastH=-1;onRs()});
 // keep the M/H badges bobbing while they're still on show (desktop, before the stripes have covered them)
 // elastic: the M and H hang on springs from the screen. Scrolling leaves them behind for a moment (they're dragged
 // along with the page), then they spring back with a little overshoot once you stop. Each has its own spring so they
