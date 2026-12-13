@@ -225,7 +225,8 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-let VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
+const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
+let MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
 const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
@@ -260,15 +261,16 @@ const build=()=>{
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
- const LV=[1.1,.8,1.3,.95],RV=[-.9,-1.2,-.85,-1.05]; // left side drifts toward orange, right toward purple, each at its own pace
+
  // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
  // the text column is as wide as the reel (plus the stripe gap), so the stripes hug the reel and run down beside the text
  const gm0=Math.max(12,Math.round(sw*.25));document.documentElement.style.setProperty('--cw',mob?'':Math.round(pw+2*(gv-gm0))+'px');
  const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
  const xl2=sv.left-gm-room,xr2=sv.right+gm;
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
- ST=[];for(let i=0;i<NS;i++){ST.push({x:xl+i*(sw+sg),w:sw,x2:xl2+i*(tw+sg),w2:tw,p:i/(2*NS-1),v:LV[i]});ST.push({x:xr+i*(sw+sg),w:sw,x2:xr2+i*(tw+sg),w2:tw,p:(NS+i)/(2*NS-1),v:RV[i]});}{const W=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'],LR=[0,2,4,6,1,3,5,7]; // left to right across the page
- LR.forEach((k,n)=>{ST[k].word=W[n];ST[k].up=n<4});} // four a side: purple half left, orange half right
+ // one stripe flush to each edge of the page, there the whole time; the M/H badges sit in the margins either side of the reel
+ MBL=[xl2,xl2+room];MBR=[xr2,xr2+room];const ew=Math.round(sw);
+ ST=[{x:0,w:ew,x2:0,w2:ew,p:0,v:1.1,up:true,k:0},{x:Wd-ew,w:ew,x2:Wd-ew,w2:ew,p:1,v:-.9,up:false,k:4}];
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
  MOB=mob;rib.style.zIndex=mob?1:'';hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
@@ -338,34 +340,28 @@ const draw=()=>{
  const sy=Math.max(0,scrollY),RUN=sy*(Ht+4-solidH)/T,u=1 /* stripes sit in the margins from the start */,ph=sy/Ht;
  // the M and H badges: a ringed letter either side of the reel in the name's style (off-white, red/cyan split, glow),
  // spinning like a coin (half a turn) and pulsing through the theme colours, until the stripes cover them
- if(ST.length&&!MOB){const L=ST.filter(s=>s.up),R=ST.filter(s=>!s.up);
+ if(ST.length&&!MOB){
   const tm=performance.now()/1000;
-  [[L,'M',1,2.7,0],[R,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{if(!G.length)return;
-   const x0=Math.min(...G.map(s=>s.x2)),x1=Math.max(...G.map(s=>s.x2+s.w2)),cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03);
-   rc.save();const e=dir>0?Ht+4-RUN:solidH-FD-4+RUN;rc.beginPath();if(dir>0)rc.rect(0,0,Wd,e);else rc.rect(0,e,Wd,Ht);rc.clip(); // covered (gaps too) once the stripes pass
+  [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=(x1-x0)*.33,cy=VC-Math.max(0,sy-T)+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they leave with the reel once the page moves
+   if(cy+rad*1.5<0)return;rc.save();
    rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
     if(blur){rc.shadowColor=col;rc.shadowBlur=blur;}
     rc.beginPath();rc.arc(0,0,rad-rc.lineWidth/2,0,Math.PI*2);rc.stroke();rc.fillText(ch,0,rad*.04);rc.restore();};
-   // half a turn, finished just as the stripes' leading edge reaches the badge
-   const D=Ht+4-solidH,reach=dir>0?T*(Ht+4-(VC+rad))/D:T*((VC-rad)-(solidH-FD-4))/D,pr=Math.min(1,Math.max(0,sy/Math.max(1,reach))),ang=dir*Math.PI*pr;
+   // half a turn over the scroll that holds the reel in place
+   const pr=Math.min(1,Math.max(0,sy/Math.max(1,T))),ang=dir*Math.PI*pr;
    mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
    rc.restore();});}
  for(const s of ST){
-  const x=s.x+(s.x2-s.x)*u,w=s.w+(s.w2-s.w)*u;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p);
-  // stripes arrive with their words: the leading edge rides in from below (left side) or above (right side)
-  if(s.up){const h=Math.max(0,Ht+4-RUN);if(h<Ht)rc.fillRect(x,h,w,Ht-h);}else{const h=Math.min(Ht,solidH-FD-4+RUN);if(h>0)rc.fillRect(x,0,w,h);}}
- // words on the stripes: conveyor belts, alternating up / down stripe by stripe. Each belt's first word waits just
- // off-screen and arrives at the far end of the stripe exactly as the page starts to move, then keeps rolling.
- const run=RUN;
- // ...and they fade as the page scrolls on, gone by the time the bio has fully lit up (see lit(): fully lit when its top reaches 90% of the screen minus its height)
- let wa=.45;{const sv=document.getElementById('say');if(sv&&sy>T){const r=sv.getBoundingClientRect(),full=sy+r.top-(innerHeight*.9-r.height);wa*=1-Math.min(1,(sy-T)/Math.max(1,full-T));}}
- if(run>0&&wa>0)for(const s of ST)if(s.word){
+  const x=s.x2,w=s.w2;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);} // colour drifts along the purple-orange scale as you scroll
+ // words on the edge stripes: every tool in turn, on a belt that runs against the scroll (scroll down, words go up)
+ for(const s of ST){
   const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw*.03+fs*.42,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
-  const t=s.up?'  •  '+s.word.toUpperCase():s.word.toUpperCase()+'  •  ',tw=rc.measureText(t).width;rc.globalAlpha=wa;rc.fillStyle='#0d0b12';
-  if(s.up){const h=Ht+4-run;for(let y=h>0?h:h-Math.ceil(h/tw)*tw;y<Ht;y+=tw)rc.fillText(t,y,0);}
-  else{const h=solidH-FD-4+run;let y=h-tw;if(y>Ht)y-=Math.ceil((y-Ht)/tw)*tw;for(;y>-tw;y-=tw)rc.fillText(t,y,0);}
+  const t=TOOLS.slice(s.k).concat(TOOLS.slice(0,s.k)).map(w=>w.toUpperCase()+'  •  ').join(''),tw=rc.measureText(t).width;
+  rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
+  let y=-((sy%tw)+tw)%tw;for(;y<Ht;y+=tw)rc.fillText(t,y,0);
   rc.restore();}
  if(MOB){drawRib(q*QE);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
