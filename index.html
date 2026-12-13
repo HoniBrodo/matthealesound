@@ -274,7 +274,7 @@ const build=()=>{
  const xl2=sv.left-gm-room,xr2=sv.right+gm;
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
  // one stripe flush to each edge of the page, there the whole time; the M/H badges sit in the margins either side of the reel
- MBL=[xl2,xl2+room];MBR=[xr2,xr2+room];const ew=Math.round(sw);
+ const ew=Math.round(sw);MBL=[ew,sv.left];MBR=[sv.right,Wd-ew]; // each badge is centred in the space between the content column and its edge stripe
  ST=[{x:0,w:ew,x2:0,w2:ew,p:0,v:1.1,up:true,k:0},{x:Wd-ew,w:ew,x2:Wd-ew,w2:ew,p:1,v:-.9,up:false,k:4}];
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
