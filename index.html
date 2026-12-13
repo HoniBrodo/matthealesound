@@ -225,7 +225,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1},{x:0,v:0,k:150,z:.33,a:0,d:-1}];let sprIdle=0; // M/H elastic springs (see bob below)
+const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1,w:0,h:null},{x:0,v:0,k:150,z:.33,a:0,d:-1,w:0,h:null}];let sprIdle=0; // M/H elastic springs (see bob below)
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
 let LOWH=false,MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
@@ -393,9 +393,14 @@ addEventListener('orientationchange',settle);
 let sprY=scrollY,sprT=0;
 const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scrollY-sprY;sprY=scrollY;sprIdle=dy?0:sprIdle+dt;const pg=Math.max(1,document.documentElement.scrollHeight-innerHeight);
  for(const s of SPR){
-  if(dy)s.a+=s.d*1.5*Math.PI*dy/pg; // scroll turns the coin
-  else if(sprIdle>.15){const home=Math.round(s.a/(2*Math.PI))*2*Math.PI,e=home-s.a; // stopped: drift back to face-on, slowly, then stop
-   s.a=Math.abs(e)<.002?home:s.a+e*(1-Math.exp(-dt*1.6));}
+  // scroll spins the coin (3/4 turn per page). When you stop it carries on the way it was turning and eases into the
+  // next face-on position ahead (critically damped: no reversing, no bounce), then rests there.
+  if(dy){const rate=s.d*1.5*Math.PI*dy/pg/dt;s.w+=(rate-s.w)*(1-Math.exp(-dt*14));s.a+=s.w*dt;s.h=null;}
+  else{ // glide on at about the speed it had (never slower than a gentle crawl), then brake smoothly into place
+   if(s.h==null){const sg=s.w>.02?1:s.w<-.02?-1:0;s.h=sg>0?Math.ceil(s.a/Math.PI+1e-6)*Math.PI:sg<0?Math.floor(s.a/Math.PI-1e-6)*Math.PI:Math.round(s.a/Math.PI)*Math.PI;s.c=Math.max(.5,Math.abs(s.w));}
+   const dist=s.h-s.a,vt=Math.sign(dist)*Math.min(s.c,Math.sqrt(2*1.1*Math.abs(dist)));s.w+=(vt-s.w)*(1-Math.exp(-dt*6));s.a+=s.w*dt;
+   if((s.h-s.a)*Math.sign(dist)<=0)s.a=s.h; // never past it, never back
+   if(Math.abs(s.a-s.h)<.002){s.a=s.h;s.w=0;}}
   s.x-=Math.max(-25,Math.min(25,dy*.4));const cl=(a,m)=>Math.max(-m,Math.min(m,a)); // a fast flick can only pull so hard in one frame
   const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const a=-s.k*s.x-2*s.z*Math.sqrt(s.k)*s.v;s.v=cl(s.v+a*h,700);s.x=cl(s.x+s.v*h,60);} // hard caps: never faster than 700px/s, never more than 60px from home
   if(Math.abs(s.x)<.05&&Math.abs(s.v)<.05){s.x=0;s.v=0}}
