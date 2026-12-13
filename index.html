@@ -225,7 +225,7 @@ nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span s
 const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
-const SPR=window.__spr=[{x:0,v:0,k:95,z:.32},{x:0,v:0,k:70,z:.28}]; // M/H elastic springs (see bob below)
+const SPR=window.__spr=[{x:0,v:0,k:190,z:.36},{x:0,v:0,k:150,z:.33}]; // M/H elastic springs (see bob below)
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
 let MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
@@ -392,8 +392,8 @@ addEventListener('orientationchange',settle);
 // never move as one.
 let sprY=scrollY,sprT=0;
 const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scrollY-sprY;sprY=scrollY;
- for(const s of SPR){s.x-=dy*.45;const lim=110;if(Math.abs(s.x)>lim)s.x=Math.sign(s.x)*(lim+(Math.abs(s.x)-lim)*.3); // the band stiffens as it stretches
-  const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const a=-s.k*s.x-2*s.z*Math.sqrt(s.k)*s.v;s.v+=a*h;s.x+=s.v*h;}
+ for(const s of SPR){s.x-=Math.max(-25,Math.min(25,dy*.4));const cl=(a,m)=>Math.max(-m,Math.min(m,a)); // a fast flick can only pull so hard in one frame
+  const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const a=-s.k*s.x-2*s.z*Math.sqrt(s.k)*s.v;s.v=cl(s.v+a*h,700);s.x=cl(s.x+s.v*h,60);} // hard caps: never faster than 700px/s, never more than 60px from home
   if(Math.abs(s.x)<.05&&Math.abs(s.v)<.05){s.x=0;s.v=0}}
  if(!MOB&&ST.length&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
 // smooth mouse-wheel scrolling (desktop): each wheel notch eases the page toward its target instead of jumping ~100px,
