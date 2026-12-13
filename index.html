@@ -366,10 +366,10 @@ const draw=()=>{
    mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
    rc.restore();});}
  for(const s of ST){
-  const x=s.x2,w=s.w2;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);} // colour drifts along the purple-orange scale as you scroll
+  const x=s.x2,w=s.w2;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,solidH,w,Ht-solidH);} // starts with a hard edge just below the header's fade; colour drifts along the purple-orange scale as you scroll
  // words on the edge stripes: every tool in turn, on a belt that runs against the scroll (scroll down, words go up)
  for(const s of ST){
-  const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
+  const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,solidH,s.cw,Ht-solidH);rc.clip();
   rc.translate(s.cx+s.cw*.03+fs*.42,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
   const t=TOOLS.slice(s.k).concat(TOOLS.slice(0,s.k)).map(w=>w.toUpperCase()+'  •  ').join(''),tw=rc.measureText(t).width;
   rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
@@ -380,10 +380,9 @@ const draw=()=>{
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  if(MOB)hideTop();
  else if(ST.length){ // desktop: stripes fade out toward the bottom of the screen, and stop dead at the footer's line
-  // the screen-bottom fade slides off the bottom as the footer line rises into view; at the footer line itself, a hard cut
-  const ft=document.querySelector('footer').getBoundingClientRect().top,fh=FD,fb=Ht+Math.max(0,Ht-ft),g=rc.createLinearGradient(0,fb-fh,0,fb);
-  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');
-  rc.globalCompositeOperation='destination-out';rc.fillStyle=g;rc.fillRect(0,fb-fh,Wd,fh);rc.fillStyle='#000';if(ft<Ht)rc.fillRect(0,ft,Wd,Ht-ft+1);rc.globalCompositeOperation='source-over';}
+  // hard edges only: the stripes run to the bottom of the screen and stop dead at the footer's line
+  const ft=document.querySelector('footer').getBoundingClientRect().top;
+  if(ft<Ht){rc.globalCompositeOperation='destination-out';rc.fillStyle='#000';rc.fillRect(0,ft,Wd,Ht-ft+1);rc.globalCompositeOperation='source-over';}}
 };
 // is a screen point over a visible stripe? (used by the cursor)
 window.overRib=(x,y)=>ST.some(s=>x>=s.cx&&x<=s.cx+s.cw&&y>=s.y&&y<=s.y+Ht&&y>solidH);
