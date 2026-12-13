@@ -349,8 +349,8 @@ const draw=()=>{
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
     if(blur){rc.shadowColor=col;rc.shadowBlur=blur;}
     rc.beginPath();rc.arc(0,0,rad-rc.lineWidth/2,0,Math.PI*2);rc.stroke();rc.fillText(ch,0,rad*.04);rc.restore();};
-   // half a turn over the whole page, top to bottom (slow)
-   const pr=Math.min(1,Math.max(0,sy/Math.max(1,document.documentElement.scrollHeight-innerHeight))),ang=dir*Math.PI*pr;
+   // three quarters of a turn over the whole page, top to bottom
+   const pr=Math.min(1,Math.max(0,sy/Math.max(1,document.documentElement.scrollHeight-innerHeight))),ang=dir*1.5*Math.PI*pr;
    mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
    rc.restore();});}
  for(const s of ST){
