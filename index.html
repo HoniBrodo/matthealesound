@@ -16,9 +16,10 @@
    COLOUR and TYPE: black, white, purple #7b2cff to orange #ff5a36; Syne 800 + Inter
    LAYOUT: full-bleed hero, reel, marquees, statement, services, contact */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* sideways phones: type follows the screen height in the same proportions as desktop (no big minimum sizes) */
-.lowh .say{font-size:max(14px,4.4vh)!important}.lowh .svc h3{font-size:max(14px,5.8vh)!important}.lowh .svc .ar{font-size:max(14px,4vh)!important}
-.lowh .svc .n{font-size:max(10px,2.6vh)}.lowh .svc .body p{font-size:max(12px,3.4vh)}.lowh .links{font-size:max(11px,3vh)} /* no mobile font boosting: keeps the bio the size we set */
+/* sideways phones: the text column is 56% of the width whatever the browser bars do, and the type is sized to that
+   column in the same proportions as on desktop */
+.lowh .say{font-size:2.6vw!important}.lowh .svc h3{font-size:2.6vw!important;white-space:nowrap}.lowh .svc .ar{font-size:2.4vw!important}
+.lowh .svc .n{font-size:1.2vw}.lowh .svc .body p{font-size:1.8vw}.lowh .links{font-size:1.5vw}.lowh .svc .top{grid-template-columns:5vw 1fr auto} /* no mobile font boosting: keeps the bio the size we set */
 :root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#b33cc4;--ag:linear-gradient(90deg,#7b2cff,#ff5a36);--line:#26232b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -270,7 +271,7 @@ const build=()=>{
 
  // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
  // the text column is as wide as the reel (plus the stripe gap), so the stripes hug the reel and run down beside the text
- const gm0=Math.max(12,Math.round(sw*.25));document.documentElement.style.setProperty('--cw',mob?'':Math.round(lowH?pw:pw+2*(gv-gm0))+'px'); // sideways phones: the text column takes the same share of the width as on desktop
+ const gm0=Math.max(12,Math.round(sw*.25));document.documentElement.style.setProperty('--cw',mob?'':Math.round(lowH?Wd*.56:pw+2*(gv-gm0))+'px'); // sideways phones: the text column takes the same share of the width as on desktop
  const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
  const xl2=sv.left-gm-room,xr2=sv.right+gm;
  const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
