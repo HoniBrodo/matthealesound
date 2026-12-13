@@ -464,8 +464,8 @@ const WV=(()=>{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,N=150,a
 const drawWave=()=>{const cv=document.getElementById('wave'),ab=document.getElementById('about'),sv=document.getElementById('say'),hr=document.getElementById('hreel');
  if(!cv)return;if(innerWidth<=600||LOWH){cv.style.display='none';return}cv.style.display='';
  // the gap's final size, as it is once the reel lets go of the screen (the reel is pinned until scroll T)
- // the waveform keeps the proportions Matt picked (option 1, made taller: height = 22% of width), and the gap opens up to fit it
- ab.style.paddingTop='';const w=sv.getBoundingClientRect().width,h=Math.round(w*.22),dpr=devicePixelRatio||1;
+ // the waveform keeps the proportions Matt picked (option 1, made taller: height = 20% of width), and the gap opens up to fit it
+ ab.style.paddingTop='';const w=sv.getBoundingClientRect().width,h=Math.round(w*.2),dpr=devicePixelRatio||1;
  const gapOf=()=>{const sy=Math.max(0,scrollY);return sv.getBoundingClientRect().top-(sy<T?T-sy:0)-hr.getBoundingClientRect().bottom};
  let gap=gapOf();const need=h+56;if(gap<need){ab.style.paddingTop=(parseFloat(getComputedStyle(ab).paddingTop)+need-gap)+'px';gap=gapOf();}
  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
