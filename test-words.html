@@ -289,7 +289,7 @@ const build=()=>{
  if(mob){ST=[];buildRib();
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
-  if(STRAIGHT){R.oy=oy0;} /* test: straight stripes also show above the reel (from under the subtitle); the lower ones still reel up to the bottom banner, then the reel, banners and the stripes above scroll up together (Matt 2026-12-14) */
+  if(STRAIGHT){R.oy=oy0;CUT=parseFloat(hp.style.top)+4;} /* the lower stripes reel all the way up behind the video before anything moves (Matt) */ /* test: straight stripes also show above the reel (from under the subtitle); the lower ones still reel up to the bottom banner, then the reel, banners and the stripes above scroll up together (Matt 2026-12-14) */
   RW.skip=true; /* measuring only: no words (drawing them 400 times here froze phones) */
   for(let k=1;k<=400;k++){const q=k/400;drawRib(q);if(tip<=CUT){QE=q;break}}RW.skip=false;
   T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.4); // desktop hold: the reel stays put for 40% of a screen of scrolling, then the page moves
