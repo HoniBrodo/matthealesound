@@ -64,7 +64,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 /* reel */
 .after{position:relative;z-index:2;background:var(--bg)}
 .wave{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;display:none}
-@media(min-width:601px){.wave{display:block}}
+@media(min-width:601px) and (orientation:landscape),(min-width:1101px){.wave{display:block}}
 .reel{padding-top:clamp(24px,3vw,40px)}
 .reel h2,.h2{font:800 clamp(32px,5vw,52px)/1.05 Syne,sans-serif;margin:0 0 24px;text-wrap:balance}
 .rule{font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif!important;letter-spacing:normal;text-transform:uppercase;margin:0 0 28px!important;padding:22px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
@@ -143,8 +143,8 @@ body.cur .cx{opacity:1}
 @keyframes spin{to{transform:rotate(360deg)}}
 body.cur,body.cur *{cursor:none!important}
 /* short landscape screens (laptops with display scaling): size type by height too so nothing feels cramped.
-   Phones (<=600 wide) and tall desktop screens are untouched. */
-@media(min-width:601px){ /* type scales with the shorter of width and height on every desktop, so zoom levels keep the same proportions */
+   Phones (<=600 wide), upright tablets and tall desktop screens are untouched. */
+@media(min-width:601px) and (orientation:landscape),(min-width:1101px){ /* type scales with the shorter of width and height on every desktop, so zoom levels keep the same proportions */
  .name{font-size:clamp(30px,min(8.4vw,11.5vh),150px)}
  .sub{font-size:clamp(15px,min(2.2vw,2.8vh),42px);margin-top:clamp(4px,.6vh,10px)}
  .band{padding:clamp(48px,min(8vw,9vh),120px) max(8vw,16px)}
@@ -156,7 +156,7 @@ body.cur,body.cur *{cursor:none!important}
  .svc .ar{font-size:clamp(22px,min(3vw,4vh),40px)}
  .svc .top{padding:16px 12px}
 }
-@media(max-width:600px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:24px 1fr auto;gap:10px;padding:18px 4px}.svc li.open h3{transform:none}
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:24px 1fr auto;gap:10px;padding:18px 4px}.svc li.open h3{transform:none}
  .sub{font-size:clamp(13px,3.9vw,17px);line-height:1.35}.sub i{display:block;height:0;overflow:hidden;padding:0}.svc .body p{padding-left:54px}}
 @media(prefers-reduced-motion:reduce){.name span{animation:none;opacity:1;transform:none}}
 .links a{background:none;-webkit-text-fill-color:#9a33e0;color:#9a33e0} /* violet */
@@ -170,9 +170,9 @@ body.cur,body.cur *{cursor:none!important}
 #rib{position:fixed;inset:0;width:100%;height:100%;z-index:28;pointer-events:none}
 .hero .cue{top:auto}
 #about{padding-top:clamp(40px,6vw,96px)}
-@media(min-width:601px){.say{max-width:none}nav ul{display:none}nav .mk{display:none}.after .wrap{max-width:var(--cw,1240px)}} /* desktop: no nav words, the name sits at the top */ /* bio runs the full width of the services list below it */
-@media(max-width:600px){#about{padding-top:18px}}
-@media(max-width:600px){.hreel .rule{padding:7px 0}}
+@media(min-width:601px) and (orientation:landscape),(min-width:1101px){.say{max-width:none}nav ul{display:none}nav .mk{display:none}.after .wrap{max-width:var(--cw,1240px)}} /* desktop: no nav words, the name sits at the top */ /* bio runs the full width of the services list below it */
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){#about{padding-top:18px}}
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){.hreel .rule{padding:7px 0}}
 @media(min-width:601px) and (max-height:520px){.hreel .rule{font-size:clamp(12px,4vh,20px)!important;padding:4px 0}#cue{font-size:10px}.sub{margin-top:4px}nav{padding-top:10px!important;padding-bottom:10px!important}nav ul{display:none}.say{margin:0 auto}} /* phones on their side */
 </style>
 </head>
@@ -217,6 +217,9 @@ body.cur,body.cur *{cursor:none!important}
 </div>
 
 <script>
+// phone layout: phones, and tablets held upright (portrait up to 1100px wide); must match the CSS @media rules
+const MQ_MOB=matchMedia('(max-width:600px),(orientation:portrait) and (max-width:1100px)'),isMob=()=>MQ_MOB.matches;
+
 document.querySelectorAll('.rule .track').forEach(t=>t.innerHTML='<span>REEL<i class="dot"></i></span>'.repeat(8));
 {
 const C=['#7b2cff','#9a33e0','#b33cc4','#c544a3','#d64c84','#e85365','#ff5a36'];
@@ -240,13 +243,13 @@ const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;co
  x.putImageData(im,0,0);x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<192;y+=3)x.fillRect(0,y,192,1);return t;})();
 let texP=null;
 const fitName=()=>{nm.style.fontSize='';const mk=document.querySelector('nav .mk').getBoundingClientRect(),w=nm.getBoundingClientRect().width;
- let avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2;if(innerWidth>600)avail=Math.min(avail,innerWidth-2*(mk.right+20)); // desktop: the name sits beside the MH mark, never over it
+ let avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2;if(!isMob())avail=Math.min(avail,innerWidth-2*(mk.right+20)); // desktop: the name sits beside the MH mark, never over it
  if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
 // layout height = the screen with the browser bars showing (100svh), so nothing jumps when the address bar slides away
 const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svh);
 const build=()=>{
  fitName();
- const mob=innerWidth<600;
+ const mob=isMob();
  const lowH=!mob&&svh.offsetHeight<=520;LOWH=lowH;document.documentElement.classList.toggle('lowh',lowH);dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;FD=fade;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
@@ -398,7 +401,7 @@ let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;on
 addEventListener('orientationchange',settle);if(screen.orientation)screen.orientation.addEventListener('change',settle);
 let setW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==setW){setW=innerWidth;settle()}}); // any width change (rotation, split screen): lay out again once it settles
 // safety net: if the sideways-phone layout doesn't match the screen we're on (a rotation measured mid-turn), redo it
-addEventListener('scroll',()=>{const lw=innerWidth>600&&svh.offsetHeight<=520;if(lw!==LOWH){lastH=-1;onRs()}},{passive:true});
+addEventListener('scroll',()=>{const lw=!isMob()&&svh.offsetHeight<=520;if(lw!==LOWH){lastH=-1;onRs()}},{passive:true});
 addEventListener('pageshow',()=>{lastH=-1;onRs()});
 // keep the M/H badges bobbing while they're still on show (desktop, before the stripes have covered them)
 // elastic: the M and H hang on springs from the screen. Scrolling leaves them behind for a moment (they're dragged
@@ -429,7 +432,7 @@ const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scr
   const k=1-Math.exp(-dt*9),d=tgt-scrollY,ny=Math.abs(d)<1.5?tgt:scrollY+Math.sign(d)*Math.max(1,Math.abs(d)*k);
   scrollTo({top:ny,behavior:'instant'});last=scrollY;
   if(ny===tgt){tgt=null;run=false;return}requestAnimationFrame(step)};
- addEventListener('wheel',e=>{if(innerWidth<=600||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ addEventListener('wheel',e=>{if(isMob()||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
   let el=e.target;while(el&&el!==document.body){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return;el=el.parentElement} // let inner scrollers be
   e.preventDefault();const d=e.deltaMode===1?e.deltaY*40:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY;
   if(tgt===null)tgt=scrollY;tgt=Math.min(Math.max(0,tgt+d),maxY());
@@ -462,7 +465,7 @@ const WV=(()=>{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,N=150,a
   let e=t<.04?t/.04:t<.42?.72+.12*Math.sin(t*38)+.06*Math.sin(t*91):t<.5?.72-(t-.42)*2.6:t<.56?.5+(t-.5)*8:t<.8?1-.1*Math.sin((t-.56)*30)-(t-.56)*.5:Math.max(.03,.84*Math.pow(1-(t-.8)/.2,1.6));
   a.push(Math.max(.03,e*(.72+.28*rnd())));}return a})();
 const drawWave=()=>{const cv=document.getElementById('wave'),ab=document.getElementById('about'),sv=document.getElementById('say'),hr=document.getElementById('hreel');
- if(!cv)return;if(innerWidth<=600||LOWH){cv.style.display='none';return}cv.style.display='';
+ if(!cv)return;if(isMob()||LOWH){cv.style.display='none';return}cv.style.display='';
  // the gap's final size, as it is once the reel lets go of the screen (the reel is pinned until scroll T)
  // the waveform keeps the proportions Matt picked (option 1, made taller: height = 20% of width), and the gap opens up to fit it
  ab.style.paddingTop='';const w=sv.getBoundingClientRect().width,h=Math.round(w*.2),dpr=devicePixelRatio||1;
