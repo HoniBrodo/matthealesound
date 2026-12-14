@@ -267,7 +267,7 @@ const build=()=>{
  const nb=document.getElementById('name').getBoundingClientRect(),sb=document.querySelector('#head .sub').getBoundingClientRect();
  const oy0=mob?Math.round(sb.bottom-6+(sb.top-nb.bottom+11)):solidH+10;
  const avail=Ht-oy0-2*bh-2*gap-cueH;
- const pw=Math.round(lowH?Wd*.56:mob?Math.min(Wd-2*Math.max(16,Wd*.05),avail*16/9):Math.min(Wd-2*clear,Wd/Ht>=16/9-.01?avail*16/9:Math.max(avail*16/9,Math.min(Wd*.52,(Ht-oy0-bh-gap-8)*16/9)))), /* desktop: 16:9 and wider screens (incl. ultrawide) fit both REEL banners on screen; narrower ones (tablets) get at least 52% of the width like the 16:9 desktop (as long as the video itself fits on screen; the bottom banner may sit just below) */ /* sideways phones: the video is as wide as the text column (56% of the width) */ph=Math.round(pw*9/16),sp=mob?0:Math.max(0,avail-ph)/2; // phones: near full width, sitting high
+ const pw=Math.round(lowH?Wd*.56:mob?Math.min(Wd-2*Math.max(16,Wd*.05),avail*16/9):Math.min(Wd-2*clear,Wd/Ht>=16/9-.01?avail*16/9:Math.max(avail*16/9,Math.min(Wd*.52,(Ht-oy0-bh-gap-8)*16/9)))), /* desktop: 16:9 and wider screens (incl. ultrawide) fit both REEL banners on screen; narrower ones (tablets) get at least 52% of the width like the 16:9 desktop (as long as the video itself fits on screen; the bottom banner may sit just below) */ /* sideways phones: the video is as wide as the text column (56% of the width) */ph=Math.round(pw*9/16),sp=mob?(STRAIGHT?Math.max(0,Math.round((Ht-oy0-(2*bh+2*gap+ph))/2)):0):Math.max(0,avail-ph)/2 /* test: straight stripes centre the reel block between the subtitle and the screen bottom */; // phones: near full width, sitting high
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
@@ -288,6 +288,7 @@ const build=()=>{
  if(mob){ST=[];buildRib();
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
+  if(STRAIGHT){R.oy=CUT=oy0;} /* test: straight stripes show above the reel too (from under the subtitle) and recede all the way up before the page moves */
   RW.skip=true; /* measuring only: no words (drawing them 400 times here froze phones) */
   for(let k=1;k<=400;k++){const q=k/400;drawRib(q);if(tip<=CUT){QE=q;break}}RW.skip=false;
   T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.4); // desktop hold: the reel stays put for 40% of a screen of scrolling, then the page moves
