@@ -373,7 +373,7 @@ const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip||RWM==='off')return;const t0=pe
  if(RWM==='atlas'&&!RW.atl)return;
  const L=r.L,Rr=r.Rr,S=r.S,N=L.length;
  if(!r.M){r.M=[];r.A=[];r.F=[];for(let k=0;k<N;k++)r.M.push([(L[k][0]+Rr[k][0])/2,(L[k][1]+Rr[k][1])/2]);
-  for(let k=0;k<N;k++){const p0=r.M[Math.max(0,k-1)],p1=r.M[Math.min(N-1,k+1)];r.A.push(Math.atan2(p1[1]-p0[1],p1[0]-p0[0]));r.F.push(Math.max(2,Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1])*.42));}}
+  for(let k=0;k<N;k++){const p0=r.M[Math.max(0,k-1)],p1=r.M[Math.min(N-1,k+1)];r.A.push(Math.atan2(p1[1]-p0[1],p1[0]-p0[0]));r.F.push(Math.max(2,Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1])*.3));}}
  const i=R.indexOf(r),WW=RW.W[i%RW.W.length],adv=WW.adv,st=WW.st,txt=WW.txt,tot=st[st.length-1],n=adv.length,REF=10,M=r.M,A=r.A,F=r.F,DP=RDPR,top=R.oy,AT=RW.atl;
  const gi=w=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(st[m]<=w)lo=m;else hi=m-1}return lo};
  rc.save();
