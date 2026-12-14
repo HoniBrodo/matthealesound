@@ -321,7 +321,7 @@ const buildRib=()=>{
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan,L=[],Rr=[];
   if(STRAIGHT){ /* TEST (Matt 2026-12-14): straight vertical stripes, no bend, spread edge to edge */
-   const fs2=1000/(7*w+6*g),s0x=cx+(x0-cx)*fs2,s1x=cx+(x1-cx)*fs2;for(let k=0;k<=150;k++){const y=yTop+(Y(VH)-yTop)*k/150;L.push([X(s0x),y]);Rr.push([X(s1x),y]);}}
+   /* Matt: the set spans the main content's width (the reel and its banners) */const pr=document.querySelector('.player').getBoundingClientRect(),u=pr.width/(7*w+6*g),s0x=pr.left+i*(w+g)*u,s1x=s0x+w*u;for(let k=0;k<=150;k++){const y=yTop+(Y(VH)-yTop)*k/150;L.push([s0x,y]);Rr.push([s1x,y]);}}
   else{
   for(let k=0;k<=60;k++){const y=yTop+(Y(st)-yTop)*k/60;L.push([X(x0),y]);Rr.push([X(x1),y]);}
   for(let k=1;k<=90;k++){const u=k/90;L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}}
