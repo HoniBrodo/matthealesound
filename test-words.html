@@ -341,34 +341,55 @@ const RW={bm:null,tot:0,F:24,busy:false,skip:false,off:[]};
 const RIBWORDS=true; /* off on the live page: on Matt's Android phone the image-slice words made the ribbons strobe (2026-12-14) */
 // lighter method (on test page): whole words, plain text, font sizes rounded to 2px steps so the phone's text cache stays small
 const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
-const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;
- // letter by letter so the words bend with the ribbon. Each letter's angle and size glide smoothly between the ribbon's
- // points (no steps); fonts come in 4px steps and the exact size is made up with a tiny scale, so the phone's text cache stays small
+// TEST PAGE: two ways to draw the letters, picked with ?m=text (plain text) or the default ?m=atlas: every letter is drawn
+// once, ahead of time, into a small picture sheet at three sizes; each frame then only stamps those pictures along the
+// ribbons (cheap, and they can grow smoothly without the phone redrawing the letter shapes every frame)
+const RWM=/[?&]m=text/.test(location.search)?'text':/[?&]m=off/.test(location.search)?'off':'atlas';
+const RWT={ms:0,n:0};
+const rwAtlas=()=>{const chars=[...new Set(RW.txt.replace(/ /g,''))],lv=[];
+ for(const E of [32,64,128]){const c=document.createElement('canvas'),x=c.getContext('2d'),fnt='800 '+E+'px Syne,sans-serif';x.font=fnt;
+  const pad=Math.ceil(E*.12),ch=Math.ceil(E*1.25)+pad*2,cells={};let cx=0,cy=0,maxW=1024;
+  for(const g of chars){const w=Math.ceil(x.measureText(g).width)+pad*2;if(cx+w>maxW){cx=0;cy+=ch}cells[g]={x:cx,y:cy,w,h:ch};cx+=w}
+  c.width=maxW;c.height=cy+ch;x.font=fnt;x.fillStyle='#0d0b12';x.textBaseline='middle';x.textAlign='center';
+  for(const g of chars){const q=cells[g];x.fillText(g,q.x+q.w/2,q.y+q.h/2)}
+  lv.push({E,c,cells})}
+ return lv};
+const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip||RWM==='off')return;const t0=performance.now();
+ // letter by letter so the words bend with the ribbon; angle and size glide smoothly between the ribbon's points
  if(!RW.adv){rc.save();rc.font='800 100px Syne,sans-serif';const txt=TOOLS.map(t=>t.toUpperCase()+'  \u2022  ').join(''),adv=[...txt].map(ch=>rc.measureText(ch).width/10),st=[0];
   for(const w of adv)st.push(st[st.length-1]+w);const off=[0];let acc=0;for(const t of TOOLS){acc+=rc.measureText(t.toUpperCase()+'  \u2022  ').width/10;off.push(acc)}rc.restore();
   RW.txt=txt;RW.st=st;RW.off=off;
-  /* only keep the spacing once Syne itself has loaded: measured with the stand-in font the gaps come out too short */
-  RW.adv=(!document.fonts||document.fonts.check('800 10px Syne'))?adv:null;if(!RW.adv){RW.adv0=adv}}
+  /* only keep the spacing (and draw the letter sheet) once Syne itself has loaded: with the stand-in font the gaps come out too short */
+  RW.adv=(!document.fonts||document.fonts.check('800 10px Syne'))?adv:null;if(!RW.adv){RW.adv0=adv}else if(RWM==='atlas')RW.atl=rwAtlas();}
+ if(RWM==='atlas'&&!RW.atl)return;
  const L=r.L,Rr=r.Rr,S=r.S,N=L.length;
  if(!r.M){r.M=[];r.A=[];r.F=[];for(let k=0;k<N;k++)r.M.push([(L[k][0]+Rr[k][0])/2,(L[k][1]+Rr[k][1])/2]);
   for(let k=0;k<N;k++){const p0=r.M[Math.max(0,k-1)],p1=r.M[Math.min(N-1,k+1)];r.A.push(Math.atan2(p1[1]-p0[1],p1[0]-p0[0]));r.F.push(Math.max(2,Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1])*.42));}}
- const adv=RW.adv||RW.adv0,st=RW.st,txt=RW.txt,tot=st[st.length-1],n=adv.length,i=R.indexOf(r),REF=10,M=r.M,A=r.A,F=r.F,DP=RDPR,top=R.oy;
+ const adv=RW.adv||RW.adv0,st=RW.st,txt=RW.txt,tot=st[st.length-1],n=adv.length,i=R.indexOf(r),REF=10,M=r.M,A=r.A,F=r.F,DP=RDPR,top=R.oy,AT=RW.atl;
  const gi=w=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(st[m]<=w)lo=m;else hi=m-1}return lo};
  rc.save();
- try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';rc.textAlign='center';let cur='',csz=0;
+ try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';rc.textAlign='center';let cur='',csz=0,lvl=null;
  let v=Math.max(0,scrollY)*.5+RW.off[i%8]+i*13;
  for(let k=1;k<N;k++){const s0=S[k-1],s1=S[k],fa=F[k-1],fb=F[k],dv=(s1-s0)*REF/((fa+fb)/2);
   // skip what can't be seen: before the ribbon's start, past its tail, hidden behind the reel/banner, or too small to read
   if(s1>=a-40&&s0<=b&&fb>=5&&M[k][1]>top-fb){
    const p0=M[k-1],p1=M[k];let a0=A[k-1],a1=A[k];if(a1-a0>Math.PI)a1-=2*Math.PI;else if(a0-a1>Math.PI)a1+=2*Math.PI;
-   const sz=Math.min(64,Math.max(8,Math.round(fb/4)*4));if(sz!==csz){csz=sz;const f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}}
+   let sz=0;if(AT){const need=fb*DP;lvl=AT.find(l=>l.E>=need*.9)||AT[AT.length-1];}
+   else{sz=Math.min(64,Math.max(8,Math.round(fb/4)*4));if(sz!==csz){csz=sz;const f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}}}
    // every letter whose middle falls in this stretch is drawn at that point
    const base=Math.floor(v/tot)*tot;let g=gi(v-base),c=base+st[g]+adv[g]/2;if(c<v){g=(g+1)%n;c=base+st[g]+adv[g]/2+(g===0?tot:0)}
-   while(c<v+dv){const ch=txt[g];if(ch!==' '){const t=(c-v)/dv,an=a0+(a1-a0)*t,fs=fa+(fb-fa)*t,sc=fs/sz*DP,co=Math.cos(an)*sc,si=Math.sin(an)*sc;
-     rc.setTransform(co,si,-si,co,(p0[0]+(p1[0]-p0[0])*t)*DP,(p0[1]+(p1[1]-p0[1])*t)*DP);rc.fillText(ch,0,0);}
+   while(c<v+dv){const ch=txt[g];if(ch!==' '){const t=(c-v)/dv,an=a0+(a1-a0)*t,fs=fa+(fb-fa)*t,px=(p0[0]+(p1[0]-p0[0])*t)*DP,py=(p0[1]+(p1[1]-p0[1])*t)*DP;
+     if(AT){const q=lvl.cells[ch];if(q){const sc=fs*DP/lvl.E,co=Math.cos(an)*sc,si=Math.sin(an)*sc;rc.setTransform(co,si,-si,co,px,py);rc.drawImage(lvl.c,q.x,q.y,q.w,q.h,-q.w/2,-q.h/2,q.w,q.h);}}
+     else{const sc=fs/sz*DP,co=Math.cos(an)*sc,si=Math.sin(an)*sc;rc.setTransform(co,si,-si,co,px,py);rc.fillText(ch,0,0);}}
     const ng=(g+1)%n;c+=adv[g]/2+adv[ng]/2;g=ng;}}
   v+=dv;}
- }finally{rc.restore();}};
+ }finally{rc.restore();RWT.ms+=performance.now()-t0;}};
+// TEST PAGE speed meter (bottom left): frames per second, and how long the words take per frame
+(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;font:600 12px/1.3 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:4px;pointer-events:none';
+ document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(d));if(document.body)document.body.appendChild(d);
+ let fr=0,t0=performance.now(),worst=0,last=t0;const tick=t=>{const now=performance.now();worst=Math.max(worst,now-last);last=now;fr++;
+  if(now-t0>=1000){d.textContent=RWM+' \u00b7 '+Math.round(fr*1000/(now-t0))+' fps \u00b7 worst '+Math.round(worst)+' ms';fr=0;t0=now;RWT.ms=0;worst=0}
+  requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 const drawRib=q=>{
  // the ribbons' ends all rise together: every tail sits on the same level line, which climbs from the bottom of the
  // screen to the top as you scroll (Matt 2026-12-14: recede at the same rate)
