@@ -343,8 +343,9 @@ const ribSprite=()=>{if(RW.bm||RW.busy)return;RW.busy=true;const REF=10,F=RW.F,t
  const off=[0];let acc=0;for(const t of TOOLS){acc+=x.measureText(t.toUpperCase()+'  \u2022  ').width;off.push(acc)}
  const done=bm=>{RW.bm=bm;RW.tot=w*REF/F;RW.off=off.map(o=>o*REF/F);RW.busy=false};
  if(window.createImageBitmap)createImageBitmap(c).then(done,()=>done(c));else done(c);};
-if(document.fonts)document.fonts.ready.then(()=>{RW.bm=null;ribSprite()});
-const ribWords=(r,a,b,P)=>{if(RW.skip)return;if(!RW.bm){ribSprite();return}
+if(document.fonts)document.fonts.ready.then(()=>{RW.bm=null;if(RIBWORDS)ribSprite()});
+const RIBWORDS=false; /* off: on Matt's Android phone the words made the ribbons strobe (2026-12-14) */
+const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;if(!RW.bm){ribSprite();return}
  const i=R.indexOf(r),REF=10,SC=RW.F/REF,sp=RW.bm,tot=RW.tot,Hs=sp.height,L=r.L,Rr=r.Rr,S=r.S,DP=devicePixelRatio||1;
  rc.save();rc.clip(P);rc.globalAlpha=.45;
  let v=Math.max(0,scrollY)*.5+RW.off[i%8]+i*13;
