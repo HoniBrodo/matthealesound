@@ -313,14 +313,18 @@ const lift=()=>{ // phones: the bio follows right under the ribbon ends as they 
    up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
 let MOB=false,R=[],big=1,CUT=0,QE=1,tip=0,heroHG=0;const MRATE=2.2;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
+const STRAIGHT=!/[?&]bend=1/.test(location.search); /* test page: ?bend=1 shows the current fanning stripes */
 const buildRib=()=>{
  const oy=solidH,sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
  const cx=500,w=60,g=8,st=150,VH=460,fan=3.4,yTop=-40;
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan,L=[],Rr=[];
+  if(STRAIGHT){ /* TEST (Matt 2026-12-14): straight vertical stripes, no bend, spread edge to edge */
+   const fs2=1000/(7*w+6*g),s0x=cx+(x0-cx)*fs2,s1x=cx+(x1-cx)*fs2;for(let k=0;k<=150;k++){const y=yTop+(Y(VH)-yTop)*k/150;L.push([X(s0x),y]);Rr.push([X(s1x),y]);}}
+  else{
   for(let k=0;k<=60;k++){const y=yTop+(Y(st)-yTop)*k/60;L.push([X(x0),y]);Rr.push([X(x1),y]);}
-  for(let k=1;k<=90;k++){const u=k/90;L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}
+  for(let k=1;k<=90;k++){const u=k/90;L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}}
   const S=[0];for(let k=1;k<L.length;k++){const mx=(L[k][0]+Rr[k][0])/2-(L[k-1][0]+Rr[k-1][0])/2,my=L[k][1]-L[k-1][1];S.push(S[k-1]+Math.hypot(mx,my));}
   const k0=L.findIndex(q=>q[1]>=oy);R.push({L,Rr,S,s0:S[k0]-(L[k0][1]-oy),tot:S[S.length-1],c:C[i]});
  }
