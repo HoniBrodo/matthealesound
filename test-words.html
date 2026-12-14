@@ -337,8 +337,9 @@ const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math
 // bigger as the ribbon widens towards you; scrolling down sends them up the ribbon (against the scroll).
 // The words are drawn once into one small strip image (an ImageBitmap, so it stays on the graphics chip); each frame just
 // slides slices of it along the ribbons. If the phone still can't keep up, the words switch themselves off.
-const RW={bm:null,tot:0,F:24,busy:false,skip:false,off:[]};
-const RIBWORDS=true; /* off on the live page: on Matt's Android phone the image-slice words made the ribbons strobe (2026-12-14) */
+const RW={skip:false};
+const RIBW=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++']; /* one word per ribbon, left to right, repeating (Matt 2026-12-14) */
+const RIBWORDS=true; /* (an earlier image-slice method made Matt's Android phone strobe; the letter sheet below runs smoothly there, 2026-12-14) */
 // lighter method (on test page): whole words, plain text, font sizes rounded to 2px steps so the phone's text cache stays small
 const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
 // TEST PAGE: two ways to draw the letters, picked with ?m=text (plain text) or the default ?m=atlas: every letter is drawn
@@ -346,7 +347,7 @@ const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
 // ribbons (cheap, and they can grow smoothly without the phone redrawing the letter shapes every frame)
 const RWM=/[?&]m=text/.test(location.search)?'text':/[?&]m=off/.test(location.search)?'off':'atlas';
 const RWT={ms:0,n:0};
-const rwAtlas=()=>{const chars=[...new Set(RW.txt.replace(/ /g,''))],lv=[];
+const rwAtlas=()=>{const chars=[...new Set(RW.W.map(w=>w.txt).join('').replace(/ /g,''))],lv=[];
  for(const E of [32,64,128]){const c=document.createElement('canvas'),x=c.getContext('2d'),fnt='800 '+E+'px Syne,sans-serif';x.font=fnt;
   const pad=Math.ceil(E*.12),ch=Math.ceil(E*1.25)+pad*2,cells={};let cx=0,cy=0,maxW=1024;
   for(const g of chars){const w=Math.ceil(x.measureText(g).width)+pad*2;if(cx+w>maxW){cx=0;cy+=ch}cells[g]={x:cx,y:cy,w,h:ch};cx+=w}
@@ -356,20 +357,19 @@ const rwAtlas=()=>{const chars=[...new Set(RW.txt.replace(/ /g,''))],lv=[];
  return lv};
 const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip||RWM==='off')return;const t0=performance.now();
  // letter by letter so the words bend with the ribbon; angle and size glide smoothly between the ribbon's points
- if(!RW.adv){rc.save();rc.font='800 100px Syne,sans-serif';const txt=TOOLS.map(t=>t.toUpperCase()+'  \u2022  ').join(''),adv=[...txt].map(ch=>rc.measureText(ch).width/10),st=[0];
-  for(const w of adv)st.push(st[st.length-1]+w);const off=[0];let acc=0;for(const t of TOOLS){acc+=rc.measureText(t.toUpperCase()+'  \u2022  ').width/10;off.push(acc)}rc.restore();
-  RW.txt=txt;RW.st=st;RW.off=off;
+ if(!RW.ok){rc.save();rc.font='800 100px Syne,sans-serif';
+  RW.W=RIBW.map(w=>{const txt=w.toUpperCase()+'  \u2022  ',adv=[...txt].map(ch=>rc.measureText(ch).width/10),st=[0];for(const x of adv)st.push(st[st.length-1]+x);return{txt,adv,st}});rc.restore();
   /* only keep the spacing (and draw the letter sheet) once Syne itself has loaded: with the stand-in font the gaps come out too short */
-  RW.adv=(!document.fonts||document.fonts.check('800 10px Syne'))?adv:null;if(!RW.adv){RW.adv0=adv}else if(RWM==='atlas')RW.atl=rwAtlas();}
+  RW.ok=!document.fonts||document.fonts.check('800 10px Syne');if(RW.ok&&RWM==='atlas')RW.atl=rwAtlas();}
  if(RWM==='atlas'&&!RW.atl)return;
  const L=r.L,Rr=r.Rr,S=r.S,N=L.length;
  if(!r.M){r.M=[];r.A=[];r.F=[];for(let k=0;k<N;k++)r.M.push([(L[k][0]+Rr[k][0])/2,(L[k][1]+Rr[k][1])/2]);
   for(let k=0;k<N;k++){const p0=r.M[Math.max(0,k-1)],p1=r.M[Math.min(N-1,k+1)];r.A.push(Math.atan2(p1[1]-p0[1],p1[0]-p0[0]));r.F.push(Math.max(2,Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1])*.42));}}
- const adv=RW.adv||RW.adv0,st=RW.st,txt=RW.txt,tot=st[st.length-1],n=adv.length,i=R.indexOf(r),REF=10,M=r.M,A=r.A,F=r.F,DP=RDPR,top=R.oy,AT=RW.atl;
+ const i=R.indexOf(r),WW=RW.W[i%RW.W.length],adv=WW.adv,st=WW.st,txt=WW.txt,tot=st[st.length-1],n=adv.length,REF=10,M=r.M,A=r.A,F=r.F,DP=RDPR,top=R.oy,AT=RW.atl;
  const gi=w=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(st[m]<=w)lo=m;else hi=m-1}return lo};
  rc.save();
  try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';rc.textAlign='center';let cur='',csz=0,lvl=null;
- let v=Math.max(0,scrollY)*.5+RW.off[i%8]+i*13;
+ let v=Math.max(0,scrollY)*.5+i*13;
  for(let k=1;k<N;k++){const s0=S[k-1],s1=S[k],fa=F[k-1],fb=F[k],dv=(s1-s0)*REF/((fa+fb)/2);
   // skip what can't be seen: before the ribbon's start, past its tail, hidden behind the reel/banner, or too small to read
   if(s1>=a-40&&s0<=b&&fb>=5&&M[k][1]>top-fb){

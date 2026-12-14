@@ -235,6 +235,7 @@ const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
 const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1,w:0,h:null},{x:0,v:0,k:150,z:.33,a:0,d:-1,w:0,h:null}];let sprIdle=0; // M/H elastic springs (see bob below)
+let RDPR=1; /* the ribbon canvas's own pixel ratio (phones capped at 2) */
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
 let LOWH=false,MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
 // lo-fi texture laid only over stripe pixels
@@ -254,7 +255,7 @@ const build=()=>{
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;FD=fade;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
- Wd=document.documentElement.clientWidth||innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
+ Wd=document.documentElement.clientWidth||innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=mob?Math.min(2,devicePixelRatio||1):(devicePixelRatio||1);RDPR=dpr;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
  // stripes hug the page edges
  const sw=mob?9:Math.round(Math.min(160,Math.max(35,Wd*.052))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
  const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
@@ -336,31 +337,52 @@ const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math
 // bigger as the ribbon widens towards you; scrolling down sends them up the ribbon (against the scroll).
 // The words are drawn once into one small strip image (an ImageBitmap, so it stays on the graphics chip); each frame just
 // slides slices of it along the ribbons. If the phone still can't keep up, the words switch themselves off.
-const RW={bm:null,tot:0,F:24,busy:false,skip:false,off:[]};
-const RIBWORDS=false; /* off on the live page: on Matt's Android phone the image-slice words made the ribbons strobe (2026-12-14) */
+const RW={skip:false};
+const RIBW=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++']; /* one word per ribbon, left to right, repeating (Matt 2026-12-14) */
+const RIBWORDS=true; /* (an earlier image-slice method made Matt's Android phone strobe; the letter sheet below runs smoothly there, 2026-12-14) */
 // lighter method (on test page): whole words, plain text, font sizes rounded to 2px steps so the phone's text cache stays small
 const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
-const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;
- if(!RW.wl){rc.save();rc.font='800 10px Syne,sans-serif';const ws=TOOLS.map(t=>t.toUpperCase()),wl=ws.map(t=>rc.measureText(t).width),gap=rc.measureText('  \u2022  ').width;
-  const off=[];let acc=0;for(let j=0;j<ws.length;j++){off.push(acc);acc+=wl[j]+gap}rc.restore();RW.ws=ws;RW.off=off;RW.tot=acc;RW.dot=gap;
-  /* only keep the spacing once Syne itself has loaded: measured with the stand-in font the gaps come out too short and the words overlap */
-  RW.wl=(!document.fonts||document.fonts.check('800 10px Syne'))?wl:null;}
- const i=R.indexOf(r),REF=10,tot=RW.tot,L=r.L,Rr=r.Rr,S=r.S;
+// Every letter is drawn once, ahead of time, into a small picture sheet at three sizes; each frame then only stamps those pictures along the
+// ribbons (cheap, and they can grow smoothly without the phone redrawing the letter shapes every frame)
+const RWM='atlas'; /* letter sheet; the test page (test-words.html) can still compare ?m=text / ?m=off */
+const RWT={ms:0,n:0};
+const rwAtlas=()=>{const chars=[...new Set(RW.W.map(w=>w.txt).join('').replace(/ /g,''))],lv=[];
+ for(const E of [32,64,128]){const c=document.createElement('canvas'),x=c.getContext('2d'),fnt='800 '+E+'px Syne,sans-serif';x.font=fnt;
+  const pad=Math.ceil(E*.12),ch=Math.ceil(E*1.25)+pad*2,cells={};let cx=0,cy=0,maxW=1024;
+  for(const g of chars){const w=Math.ceil(x.measureText(g).width)+pad*2;if(cx+w>maxW){cx=0;cy+=ch}cells[g]={x:cx,y:cy,w,h:ch};cx+=w}
+  c.width=maxW;c.height=cy+ch;x.font=fnt;x.fillStyle='#0d0b12';x.textBaseline='middle';x.textAlign='center';
+  for(const g of chars){const q=cells[g];x.fillText(g,q.x+q.w/2,q.y+q.h/2)}
+  lv.push({E,c,cells})}
+ return lv};
+const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip||RWM==='off')return;const t0=performance.now();
+ // letter by letter so the words bend with the ribbon; angle and size glide smoothly between the ribbon's points
+ if(!RW.ok){rc.save();rc.font='800 100px Syne,sans-serif';
+  RW.W=RIBW.map(w=>{const txt=w.toUpperCase()+'  \u2022  ',adv=[...txt].map(ch=>rc.measureText(ch).width/10),st=[0];for(const x of adv)st.push(st[st.length-1]+x);return{txt,adv,st}});rc.restore();
+  /* only keep the spacing (and draw the letter sheet) once Syne itself has loaded: with the stand-in font the gaps come out too short */
+  RW.ok=!document.fonts||document.fonts.check('800 10px Syne');if(RW.ok&&RWM==='atlas')RW.atl=rwAtlas();}
+ if(RWM==='atlas'&&!RW.atl)return;
+ const L=r.L,Rr=r.Rr,S=r.S,N=L.length;
+ if(!r.M){r.M=[];r.A=[];r.F=[];for(let k=0;k<N;k++)r.M.push([(L[k][0]+Rr[k][0])/2,(L[k][1]+Rr[k][1])/2]);
+  for(let k=0;k<N;k++){const p0=r.M[Math.max(0,k-1)],p1=r.M[Math.min(N-1,k+1)];r.A.push(Math.atan2(p1[1]-p0[1],p1[0]-p0[0]));r.F.push(Math.max(2,Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1])*.42));}}
+ const i=R.indexOf(r),WW=RW.W[i%RW.W.length],adv=WW.adv,st=WW.st,txt=WW.txt,tot=st[st.length-1],n=adv.length,REF=10,M=r.M,A=r.A,F=r.F,DP=RDPR,top=R.oy,AT=RW.atl;
+ const gi=w=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(st[m]<=w)lo=m;else hi=m-1}return lo};
  rc.save();
- try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';let cur='';
- let v=Math.max(0,scrollY)*.5+RW.off[i%8]+i*13;
- for(let k=1;k<L.length;k++){const s0=S[k-1],s1=S[k],fw=Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1]),fs=Math.max(2,fw*.42),dv=(s1-s0)*REF/fs;
-  if(s1>=a-40&&s0<=b&&fs>=5){
-   // each word whose start falls in this stretch is drawn there, straight, along the stretch's direction
-   const n0=Math.floor(v/tot);
-   for(let n=n0;n*tot<=v+dv;n++)for(let j=0;j<8;j++){const w0=n*tot+RW.off[j];if(w0<v||w0>=v+dv)continue;const t=(w0-v)/dv;
-    const x0=(L[k-1][0]+Rr[k-1][0])/2,y0=(L[k-1][1]+Rr[k-1][1])/2,x1=(L[k][0]+Rr[k][0])/2,y1=(L[k][1]+Rr[k][1])/2;
-    const sz=Math.min(60,Math.max(6,Math.round(fs/2)*2)),f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}
-    rc.setTransform(1,0,0,1,0,0);const DP=devicePixelRatio||1;const ang=Math.atan2(y1-y0,x1-x0);
-    rc.setTransform(Math.cos(ang)*DP,Math.sin(ang)*DP,-Math.sin(ang)*DP,Math.cos(ang)*DP,(x0+(x1-x0)*t)*DP,(y0+(y1-y0)*t)*DP);
-    rc.fillText(RW.ws[j],0,0);}}
+ try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';rc.textAlign='center';let cur='',csz=0,lvl=null;
+ let v=Math.max(0,scrollY)*.5+i*13;
+ for(let k=1;k<N;k++){const s0=S[k-1],s1=S[k],fa=F[k-1],fb=F[k],dv=(s1-s0)*REF/((fa+fb)/2);
+  // skip what can't be seen: before the ribbon's start, past its tail, hidden behind the reel/banner, or too small to read
+  if(s1>=a-40&&s0<=b&&fb>=5&&M[k][1]>top-fb){
+   const p0=M[k-1],p1=M[k];let a0=A[k-1],a1=A[k];if(a1-a0>Math.PI)a1-=2*Math.PI;else if(a0-a1>Math.PI)a1+=2*Math.PI;
+   let sz=0;if(AT){const need=fb*DP;lvl=AT.find(l=>l.E>=need*.9)||AT[AT.length-1];}
+   else{sz=Math.min(64,Math.max(8,Math.round(fb/4)*4));if(sz!==csz){csz=sz;const f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}}}
+   // every letter whose middle falls in this stretch is drawn at that point
+   const base=Math.floor(v/tot)*tot;let g=gi(v-base),c=base+st[g]+adv[g]/2;if(c<v){g=(g+1)%n;c=base+st[g]+adv[g]/2+(g===0?tot:0)}
+   while(c<v+dv){const ch=txt[g];if(ch!==' '){const t=(c-v)/dv,an=a0+(a1-a0)*t,fs=fa+(fb-fa)*t,px=(p0[0]+(p1[0]-p0[0])*t)*DP,py=(p0[1]+(p1[1]-p0[1])*t)*DP;
+     if(AT){const q=lvl.cells[ch];if(q){const sc=fs*DP/lvl.E,co=Math.cos(an)*sc,si=Math.sin(an)*sc;rc.setTransform(co,si,-si,co,px,py);rc.drawImage(lvl.c,q.x,q.y,q.w,q.h,-q.w/2,-q.h/2,q.w,q.h);}}
+     else{const sc=fs/sz*DP,co=Math.cos(an)*sc,si=Math.sin(an)*sc;rc.setTransform(co,si,-si,co,px,py);rc.fillText(ch,0,0);}}
+    const ng=(g+1)%n;c+=adv[g]/2+adv[ng]/2;g=ng;}}
   v+=dv;}
- }finally{rc.restore();}};
+ }finally{rc.restore();RWT.ms+=performance.now()-t0;}};
 const drawRib=q=>{
  // the ribbons' ends all rise together: every tail sits on the same level line, which climbs from the bottom of the
  // screen to the top as you scroll (Matt 2026-12-14: recede at the same rate)
