@@ -342,8 +342,8 @@ const RIBWORDS=true; /* off on the live page: on Matt's Android phone the image-
 const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
 const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;
  // letter by letter so the words bend with the ribbon; sizes rounded to 2px steps and no per-letter save/restore keep it light
- if(!RW.adv){rc.save();rc.font='800 10px Syne,sans-serif';const txt=TOOLS.map(t=>t.toUpperCase()+'  \u2022  ').join(''),adv=[...txt].map(ch=>rc.measureText(ch).width),st=[0];
-  for(const w of adv)st.push(st[st.length-1]+w);const off=[0];let acc=0;for(const t of TOOLS){acc+=rc.measureText(t.toUpperCase()+'  \u2022  ').width;off.push(acc)}rc.restore();
+ if(!RW.adv){rc.save();rc.font='800 100px Syne,sans-serif';const txt=TOOLS.map(t=>t.toUpperCase()+'  \u2022  ').join(''),adv=[...txt].map(ch=>rc.measureText(ch).width/10),st=[0];
+  for(const w of adv)st.push(st[st.length-1]+w);const off=[0];let acc=0;for(const t of TOOLS){acc+=rc.measureText(t.toUpperCase()+'  \u2022  ').width/10;off.push(acc)}rc.restore();
   RW.txt=txt;RW.st=st;RW.off=off;
   /* only keep the spacing once Syne itself has loaded: measured with the stand-in font the gaps come out too short */
   RW.adv=(!document.fonts||document.fonts.check('800 10px Syne'))?adv:null;if(!RW.adv){RW.adv0=adv}}
