@@ -273,7 +273,7 @@ const build=()=>{
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
- if(mob&&STRAIGHT){RYB=oy0+sp+2*bh+2*gap+ph+sp;cue.style.top=Math.round((RYB+Ht)/2-cue.offsetHeight/2)+'px';}
+ if(mob&&STRAIGHT){RYB=Math.round(Ht-(Ht-(oy0+sp+2*bh+2*gap+ph+sp))/2); /* black bar half its first height (Matt); lower stripes run longer */cue.style.top=Math.round((RYB+Ht)/2-cue.offsetHeight/2)+'px';}
  hero.style.overflow=mob&&STRAIGHT?'visible':''; /* test: SCROLL sits in the bar, below the reel block */ /* test: stripes below the reel as long as those above; a black bar under them holds SCROLL (Matt) */
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
 
