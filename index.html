@@ -29,7 +29,7 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 /* reel heading, rules and player share one width: the player's 16:9 fits the space below the docked header */
 .reel .wrap{max-width:min(1240px,calc((100vh - var(--hd,180px) - 24px)*16/9));max-width:min(1240px,calc((100svh - var(--hd,180px) - 24px)*16/9))}
-.grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grain{position:fixed;inset:0;bottom:auto;height:100vh;height:100lvh;pointer-events:none;z-index:50;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* nav */
 nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px);mix-blend-mode:difference}
@@ -250,6 +250,7 @@ const fitName=()=>{nm.style.fontSize='';const mk=document.querySelector('nav .mk
  if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
 // layout height = the screen with the browser bars showing (100svh), so nothing jumps when the address bar slides away
 const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svh);
+const lvh=document.createElement('div');lvh.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvh); /* the tallest the window gets (browser bars hidden) */
 const build=()=>{
  fitName();
  const mob=isMob();
@@ -413,7 +414,7 @@ const pal=u=>{u=((u%2)+2)%2;if(u>1)u=2-u;const f=u*6,i=Math.min(5,Math.floor(f))
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const draw=()=>{
  // desktop / sideways: the edge stripes always run the full screen height, whatever the address bar or a rotation did
- if(!MOB&&ST.length&&Math.abs(innerHeight-Ht)>1){Ht=innerHeight;const dpr=devicePixelRatio||1;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);}
+ const HT=Math.max(innerHeight,lvh.offsetHeight||0);if(!MOB&&ST.length&&Math.abs(HT-Ht)>1){Ht=HT; /* covers the whole window even while a tablet's toolbar slides away (that left a see-through band at the bottom) */const dpr=devicePixelRatio||1;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);}
  const q=T?cur/T:0;cue.style.opacity=Math.max(0,.8-q*4);
  rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  // desktop: the stripes stay beside the reel; scrolling slides their colours along the purple-orange scale
@@ -424,7 +425,7 @@ const draw=()=>{
  if(ST.length&&!MOB){
   const tm=performance.now()/1000;
   [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
-   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=Math.min((x1-x0)*.42,Ht*.12),cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=Math.min((x1-x0)*.42,(svh.offsetHeight||Ht)*.12),cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
    if(cy+rad*1.5<0)return;rc.save();
    rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
