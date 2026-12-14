@@ -235,6 +235,7 @@ const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
 const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1,w:0,h:null},{x:0,v:0,k:150,z:.33,a:0,d:-1,w:0,h:null}];let sprIdle=0; // M/H elastic springs (see bob below)
+let RYB=0; /* test: where the straight stripes end below the reel */
 let RIBDY=0; /* test: straight stripes scroll with the page */
 let RDPR=1; /* the ribbon canvas's own pixel ratio (phones capped at 2) */
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
@@ -272,6 +273,8 @@ const build=()=>{
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
+ if(mob&&STRAIGHT){RYB=oy0+sp+2*bh+2*gap+ph+sp;cue.style.top=Math.round((RYB+Ht)/2-cue.offsetHeight/2)+'px';}
+ hero.style.overflow=mob&&STRAIGHT?'visible':''; /* test: SCROLL sits in the bar, below the reel block */ /* test: stripes below the reel as long as those above; a black bar under them holds SCROLL (Matt) */
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
 
  // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
@@ -289,7 +292,7 @@ const build=()=>{
  if(mob){ST=[];buildRib();
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
-  if(STRAIGHT){R.oy=oy0;CUT=parseFloat(hp.style.top)+4;} /* the lower stripes reel all the way up behind the video before anything moves (Matt) */ /* test: straight stripes also show above the reel (from under the subtitle); the lower ones still reel up to the bottom banner, then the reel, banners and the stripes above scroll up together (Matt 2026-12-14) */
+  if(STRAIGHT){R.oy=oy0;R.yb=RYB;CUT=parseFloat(hp.style.top)+4;} /* the lower stripes reel all the way up behind the video before anything moves (Matt) */ /* test: straight stripes also show above the reel (from under the subtitle); the lower ones still reel up to the bottom banner, then the reel, banners and the stripes above scroll up together (Matt 2026-12-14) */
   RW.skip=true; /* measuring only: no words (drawing them 400 times here froze phones) */
   for(let k=1;k<=400;k++){const q=k/400;drawRib(q);if(tip<=CUT){QE=q;break}}RW.skip=false;
   T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.4); // desktop hold: the reel stays put for 40% of a screen of scrolling, then the page moves
@@ -298,7 +301,7 @@ const build=()=>{
  // sideways phones: if the full-width video is taller than the space under the name, the reel block grows and scrolls
  // up until the video's bottom is on screen, then holds there (sticky with a negative top)
  const lowHH=mob?Ht:Math.max(Ht,Math.round(lowH?parseFloat(hp.style.top)+ph+12:parseFloat(cue.style.top)+28));
- heroHG=mob?Math.round(parseFloat(cue.style.top)+30):lowHH;const heroH=mob?heroHG:lowHH;hero.style.height=mob||lowHH>Ht?heroH+'px':'';hero.style.top=!mob&&lowHH>Ht?(Ht-lowHH)+'px':'';
+ heroHG=mob?Math.round(STRAIGHT?parseFloat(hr0.style.top)+bh+30:parseFloat(cue.style.top)+30):lowHH;const heroH=mob?heroHG:lowHH;hero.style.height=mob||lowHH>Ht?heroH+'px':'';hero.style.top=!mob&&lowHH>Ht?(Ht-lowHH)+'px':'';
  pin.style.height=(heroH+T)+'px';pin.style.marginBottom='';
  // phones: the bio travels a little faster than the scroll while the ribbons reel up, so its first line is waiting just
  // below the screen on load and shows as soon as scrolling starts; it still lands exactly under the bottom banner
@@ -309,7 +312,7 @@ const build=()=>{
 const prog=()=>Math.min(T,Math.max(0,scrollY));
 const lift=()=>{ // phones: the bio follows right under the ribbon ends as they reel up, landing under the bottom banner
  if(!MOB){aft.style.transform='';return}
- const nat=pin.offsetTop+pin.offsetHeight-scrollY,want=Math.max(heroHG,tip+6);
+ const nat=pin.offsetTop+pin.offsetHeight-scrollY,want=Math.max(heroHG,STRAIGHT?tip+(Ht-RYB):tip+6); /* test: the black bar keeps its height under the rising stripe ends */
  aft.style.transform=scrollY>=T?'':'translateY('+(want-nat).toFixed(1)+'px)'};
 /* phone ribbons (the original look): seven ribbons on a fixed track, straight then fanning out; scrolling reels them
    up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
