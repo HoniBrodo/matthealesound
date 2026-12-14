@@ -64,7 +64,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 /* reel */
 .after{position:relative;z-index:2;background:var(--bg)}
 .wave{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;display:none}
-.wave{display:block}
+@media(min-width:601px) and (orientation:landscape),(min-width:1101px){.wave{display:block}}
 .reel{padding-top:clamp(24px,3vw,40px)}
 .reel h2,.h2{font:800 clamp(32px,5vw,52px)/1.05 Syne,sans-serif;margin:0 0 24px;text-wrap:balance}
 .rule{font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif!important;letter-spacing:normal;text-transform:uppercase;margin:0 0 28px!important;padding:22px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
@@ -171,7 +171,7 @@ body.cur,body.cur *{cursor:none!important}
 .hero .cue{top:auto}
 #about{padding-top:clamp(40px,6vw,96px)}
 @media(min-width:601px) and (orientation:landscape),(min-width:1101px){.say{max-width:none}nav ul{display:none}nav .mk{display:none}.after .wrap{max-width:var(--cw,1240px)}} /* desktop: no nav words, the name sits at the top */ /* bio runs the full width of the services list below it */
-@media(max-width:600px),(orientation:portrait) and (max-width:1100px){#about{padding-top:calc(36px + 18.4vw)}} /* phones: room for the waveform above the bio */
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){#about{padding-top:18px}}
 @media(max-width:600px),(orientation:portrait) and (max-width:1100px){.hreel .rule{padding:7px 0}}
 @media(min-width:601px) and (max-height:520px){.hreel .rule{font-size:clamp(12px,4vh,20px)!important;padding:4px 0}#cue{font-size:10px}.sub{margin-top:4px}nav{padding-top:10px!important;padding-bottom:10px!important}nav ul{display:none}.say{margin:0 auto}} /* phones on their side */
 </style>
@@ -329,25 +329,6 @@ const buildRib=()=>{
 };
 const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
  const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
-// words on the phone ribbons, like the desktop edge stripes: every tool in turn, running along each ribbon and getting
-// bigger as the ribbon widens towards you; scrolling down sends them up the ribbon (against the scroll)
-const ribWords=(r,a,b,P)=>{const i=R.indexOf(r),txt=TOOLS.slice(i%8).concat(TOOLS.slice(0,i%8)).map(w=>w.toUpperCase()+'  •  ').join('');
- const REF=10,L=r.L,Rr=r.Rr,S=r.S;rc.save();rc.clip(P);rc.fillStyle='#0d0b12';rc.globalAlpha=.45;rc.textBaseline='middle';rc.font='800 '+REF+'px Syne,sans-serif';
- if(!r.adv){r.adv=[...txt].map(ch=>rc.measureText(ch).width);r.st=[0];for(const v of r.adv)r.st.push(r.st[r.st.length-1]+v);}
- const adv=r.adv,st=r.st,tot=st[st.length-1];
- // a "virtual" text position runs along the ribbon, advancing REF/fontSize per pixel, so letters grow with the ribbon;
- // scrolling down pulls the text back toward the top (against the scroll)
- let v=Math.max(0,scrollY)*.5+i*41;const gi=w=>{w=((w%tot)+tot)%tot;let lo=0,hi=adv.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(st[m]<=w)lo=m;else hi=m-1}return lo};
- for(let k=1;k<L.length;k++){const s0=S[k-1],s1=S[k];if(s1<a-40){const fw=Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1]);v+=(s1-s0)*REF/Math.max(2,fw*.42);continue}if(s0>b)break;
-  const fw=Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1]),fs=Math.max(2,fw*.42),dv=(s1-s0)*REF/fs;
-  // every glyph boundary crossed in this segment gets its glyph
-  let g=gi(v),base=v-(((v%tot)+tot)%tot)+st[g];let nb=base+adv[g];
-  while(nb<=v+dv){g=(g+1)%adv.length;const t=(nb-v)/dv,cx=(L[k-1][0]+Rr[k-1][0])/2*(1-t)+(L[k][0]+Rr[k][0])/2*t,cy=(L[k-1][1]+Rr[k-1][1])/2*(1-t)+(L[k][1]+Rr[k][1])/2*t;
-   const ang=Math.atan2((L[k][1]+Rr[k][1])/2-(L[k-1][1]+Rr[k-1][1])/2,(L[k][0]+Rr[k][0])/2-(L[k-1][0]+Rr[k-1][0])/2);
-   rc.save();rc.translate(cx,cy);rc.rotate(ang);rc.font='800 '+fs.toFixed(1)+'px Syne,sans-serif';rc.fillText(txt[g],0,0);rc.restore();
-   nb+=adv[g];}
-  v+=dv;}
- rc.restore();};
 const drawRib=q=>{
  // the ribbons' ends all rise together: every tail sits on the same level line, which climbs from the bottom of the
  // screen to the top as you scroll (Matt 2026-12-14: recede at the same rate)
@@ -356,7 +337,7 @@ const drawRib=q=>{
  for(const r of R){const a=Math.max(0,r.s0-D),b=arcAtY(r);if(b<=a)continue;
   const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b),P=new Path2D();tip=Math.max(tip,lb[1],rb[1]);P.moveTo(la[0],la[1]);
   for(let k=ka;k<kb;k++)P.lineTo(r.L[k][0],r.L[k][1]);P.lineTo(lb[0],lb[1]);P.lineTo(rb[0],rb[1]);
-  for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);ribWords(r,a,b,P);}
+  for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);}
 };
 const hideTop=()=>{ // ribbons vanish into a soft line just under the subtitle
  const oy=R.oy,e=10,g1=rc.createLinearGradient(0,oy,0,oy+e);
@@ -487,16 +468,14 @@ const WV=(()=>{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,N=150,a
   let e=t<.04?t/.04:t<.42?.72+.12*Math.sin(t*38)+.06*Math.sin(t*91):t<.5?.72-(t-.42)*2.6:t<.56?.5+(t-.5)*8:t<.8?1-.1*Math.sin((t-.56)*30)-(t-.56)*.5:Math.max(.03,.84*Math.pow(1-(t-.8)/.2,1.6));
   a.push(Math.max(.03,e*(.72+.28*rnd())));}return a})();
 const drawWave=()=>{const cv=document.getElementById('wave'),ab=document.getElementById('about'),sv=document.getElementById('say'),hr=document.getElementById('hreel');
- if(!cv)return;if(LOWH){cv.style.display='none';return}cv.style.display='';const PH=isMob();
+ if(!cv)return;if(isMob()||LOWH){cv.style.display='none';return}cv.style.display='';
  // the gap's final size, as it is once the reel lets go of the screen (the reel is pinned until scroll T)
  // the waveform keeps the proportions Matt picked (option 1, made taller: height = 20% of width), and the gap opens up to fit it
  ab.style.paddingTop='';const w=sv.getBoundingClientRect().width,h=Math.round(w*.2),dpr=devicePixelRatio||1;
- if(PH){cv.style.top='18px';} // phones: in the room the CSS leaves above the bio
- else{
  const gapOf=()=>{const sy=Math.max(0,scrollY);return sv.getBoundingClientRect().top-(sy<T?T-sy:0)-hr.getBoundingClientRect().bottom};
  let gap=gapOf();const need=h+56;if(gap<need){ab.style.paddingTop=(parseFloat(getComputedStyle(ab).paddingTop)+need-gap)+'px';gap=gapOf();}
- cv.style.top=(sv.getBoundingClientRect().top-ab.getBoundingClientRect().top-gap/2-h/2)+'px';}
  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
+ cv.style.top=(sv.getBoundingClientRect().top-ab.getBoundingClientRect().top-gap/2-h/2)+'px';
  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
  // smooth filled lobes, like a DAW overview: the top half off-white, the bottom half grey (each half its own shape), a hairline down the middle
  const M=110,mid=h/2;let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
