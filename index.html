@@ -337,26 +337,28 @@ const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math
 // The words are drawn once into one small strip image (an ImageBitmap, so it stays on the graphics chip); each frame just
 // slides slices of it along the ribbons. If the phone still can't keep up, the words switch themselves off.
 const RW={bm:null,tot:0,F:24,busy:false,skip:false,off:[]};
-const ribSprite=()=>{if(RW.bm||RW.busy)return;RW.busy=true;const REF=10,F=RW.F,txt=TOOLS.map(w=>w.toUpperCase()+'  \u2022  ').join(''),
- c=document.createElement('canvas'),x=c.getContext('2d'),fnt='800 '+F+'px Syne,sans-serif';x.font=fnt;const w=Math.ceil(x.measureText(txt).width);
- c.width=w;c.height=Math.ceil(F*1.4);x.font=fnt;x.fillStyle='#0d0b12';x.textBaseline='middle';x.fillText(txt,0,c.height/2);
- const off=[0];let acc=0;for(const t of TOOLS){acc+=x.measureText(t.toUpperCase()+'  \u2022  ').width;off.push(acc)}
- const done=bm=>{RW.bm=bm;RW.tot=w*REF/F;RW.off=off.map(o=>o*REF/F);RW.busy=false};
- if(window.createImageBitmap)createImageBitmap(c).then(done,()=>done(c));else done(c);};
-if(document.fonts)document.fonts.ready.then(()=>{RW.bm=null;if(RIBWORDS)ribSprite()});
-const RIBWORDS=false; /* off: on Matt's Android phone the words made the ribbons strobe (2026-12-14) */
-const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;if(!RW.bm){ribSprite();return}
- const i=R.indexOf(r),REF=10,SC=RW.F/REF,sp=RW.bm,tot=RW.tot,Hs=sp.height,L=r.L,Rr=r.Rr,S=r.S,DP=devicePixelRatio||1;
- rc.save();rc.clip(P);rc.globalAlpha=.45;
+const RIBWORDS=false; /* off on the live page: on Matt's Android phone the image-slice words made the ribbons strobe (2026-12-14) */
+// lighter method (on test page): whole words, plain text, font sizes rounded to 2px steps so the phone's text cache stays small
+const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
+const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;
+ if(!RW.wl){rc.save();rc.font='800 10px Syne,sans-serif';const ws=TOOLS.map(t=>t.toUpperCase()),wl=ws.map(t=>rc.measureText(t).width),gap=rc.measureText('  \u2022  ').width;
+  const off=[];let acc=0;for(let j=0;j<ws.length;j++){off.push(acc);acc+=wl[j]+gap}rc.restore();RW.ws=ws;RW.wl=wl;RW.off=off;RW.tot=acc;RW.dot=gap;}
+ const i=R.indexOf(r),REF=10,tot=RW.tot,L=r.L,Rr=r.Rr,S=r.S;
+ rc.save();
+ try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';let cur='';
  let v=Math.max(0,scrollY)*.5+RW.off[i%8]+i*13;
  for(let k=1;k<L.length;k++){const s0=S[k-1],s1=S[k],fw=Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1]),fs=Math.max(2,fw*.42),dv=(s1-s0)*REF/fs;
-  if(s1<a-40){v+=dv;continue}if(s0>b)break;
-  if(fs>=4){const x0=(L[k-1][0]+Rr[k-1][0])/2,y0=(L[k-1][1]+Rr[k-1][1])/2,x1=(L[k][0]+Rr[k][0])/2,y1=(L[k][1]+Rr[k][1])/2,len=Math.hypot(x1-x0,y1-y0);
-   if(len>0){const co=(x1-x0)/len,si=(y1-y0)/len,hh=fs*1.4;rc.setTransform(co*DP,si*DP,-si*DP,co*DP,x0*DP,y0*DP);
-    let u=((v%tot)+tot)%tot,rem=dv,d=0;
-    while(rem>1e-6){const take=Math.min(rem,tot-u),dl=len*take/dv;rc.drawImage(sp,u*SC,0,Math.max(.01,take*SC),Hs,d,-hh/2,dl+.4,hh);d+=dl;rem-=take;u=0;}}}
+  if(s1>=a-40&&s0<=b&&fs>=5){
+   // each word whose start falls in this stretch is drawn there, straight, along the stretch's direction
+   const n0=Math.floor(v/tot);
+   for(let n=n0;n*tot<=v+dv;n++)for(let j=0;j<8;j++){const w0=n*tot+RW.off[j];if(w0<v||w0>=v+dv)continue;const t=(w0-v)/dv;
+    const x0=(L[k-1][0]+Rr[k-1][0])/2,y0=(L[k-1][1]+Rr[k-1][1])/2,x1=(L[k][0]+Rr[k][0])/2,y1=(L[k][1]+Rr[k][1])/2;
+    const sz=Math.min(60,Math.max(6,Math.round(fs/2)*2)),f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}
+    rc.setTransform(1,0,0,1,0,0);const DP=devicePixelRatio||1;const ang=Math.atan2(y1-y0,x1-x0);
+    rc.setTransform(Math.cos(ang)*DP,Math.sin(ang)*DP,-Math.sin(ang)*DP,Math.cos(ang)*DP,(x0+(x1-x0)*t)*DP,(y0+(y1-y0)*t)*DP);
+    rc.fillText(RW.ws[j],0,0);}}
   v+=dv;}
- rc.restore();};
+ }finally{rc.restore();}};
 const drawRib=q=>{
  // the ribbons' ends all rise together: every tail sits on the same level line, which climbs from the bottom of the
  // screen to the top as you scroll (Matt 2026-12-14: recede at the same rate)

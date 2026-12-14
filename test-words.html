@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matt Heale · Sound Design</title>
+<meta name="claude:search" content="A one-page dark portfolio homepage mockup for a game sound designer. It has a glowing name title over fanning purple-to-orange stripes, a reel player, scrolling word marquees, a scroll-lit statement, an expanding services list and contact details. It works like a personal showreel website or creative portfolio landing page.">
+<meta name="description" content="Matt Heale, video game sound designer and cinematics specialist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, cinematic, a showreel you can scroll
+   IDEA: the reel's own title card, unrolled into a page
+   PICTURE: glowing MATT HEALE over the seven fanning stripes
+   COLOUR and TYPE: black, white, purple #7b2cff to orange #ff5a36; Syne 800 + Inter
+   LAYOUT: full-bleed hero, reel, marquees, statement, services, contact */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* sideways phones: the text column is 56% of the width whatever the browser bars do, and the type is sized to that
+   column in the same proportions as on desktop */
+.lowh .say{font-size:2.6vw!important}.lowh .svc h3{font-size:2.6vw!important;white-space:nowrap}.lowh .svc .ar{font-size:2.4vw!important}
+.lowh .svc .n{font-size:1.2vw}.lowh .svc .body p{font-size:1.8vw}.lowh .links{font-size:1.5vw}.lowh .svc .top{grid-template-columns:5vw 1fr auto} /* no mobile font boosting: keeps the bio the size we set */
+:root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#b33cc4;--ag:linear-gradient(90deg,#7b2cff,#ff5a36);--line:#26232b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* reel heading, rules and player share one width: the player's 16:9 fits the space below the docked header */
+.reel .wrap{max-width:min(1240px,calc((100vh - var(--hd,180px) - 24px)*16/9));max-width:min(1240px,calc((100svh - var(--hd,180px) - 24px)*16/9))}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px);mix-blend-mode:difference}
+nav .mk{font:800 18px Syne,sans-serif;text-decoration:none;letter-spacing:.02em}
+nav ul{display:flex;gap:clamp(14px,3vw,36px);list-style:none;margin:0;padding:0}
+nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em;text-transform:uppercase}
+
+/* hero */
+.pin{position:relative}
+.zone{position:sticky;top:var(--hd,200px);height:calc(100vh - var(--hd,200px));height:calc(100svh - var(--hd,200px));overflow:hidden;display:flex;flex-direction:column}
+.zone .say{position:relative;z-index:0}
+.hero{position:relative;display:block;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,#16131c 0,var(--bg) 70%)}
+.hero-in{position:fixed;left:0;right:0;top:0;z-index:30;text-align:center;padding:0 max(5vw,16px);pointer-events:none;will-change:transform}
+.hero-in .name{pointer-events:auto}
+.band-top{position:fixed;left:0;right:0;top:0;z-index:29;pointer-events:none;opacity:0;background:linear-gradient(#0a0a0b 78%,rgba(10,10,11,0))}
+.name{font:800 clamp(30px,8.4vw,150px)/.9 Syne,sans-serif;letter-spacing:.01em;margin:0;cursor:none;display:inline-block;white-space:nowrap;
+  color:#f4f1ec;text-shadow:-3px 0 rgba(255,40,60,.55),3px 0 rgba(0,230,255,.5),0 0 18px rgba(255,255,255,.35),0 0 48px rgba(255,255,255,.12)}
+.name span{display:inline-block;opacity:0;transform:translateY(30%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.sub{margin:clamp(6px,.7vw,12px) 0 0;font:600 clamp(15px,2.2vw,30px)/1.2 Syne,sans-serif;color:var(--o);letter-spacing:.04em;text-transform:uppercase;color:var(--a)}
+.sub i{font-style:normal;color:var(--dim);padding:0 .5em}
+.hreel{position:relative;z-index:2;background:var(--bg);margin:0 auto;flex:none;max-width:100%}
+.hreel.hreel2{position:absolute;margin:0}
+.rule .track.rev{animation-direction:reverse}
+.stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:0 max(8vw,16px);overflow:hidden}
+.hreel .rule{font-size:clamp(20px,min(3vw,4.2vh),64px)!important;padding:12px 0;margin:0!important}
+.player.hp{position:absolute;z-index:2;margin:0;box-shadow:0 0 0 1px var(--line),0 24px 60px -18px rgba(0,0,0,.8)}
+#rib{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.cue{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;font:600 12px Syne,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.8}
+
+/* reel */
+.after{position:relative;z-index:2;background:var(--bg)}
+.wave{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;display:none}
+.wave{display:block}
+.reel{padding-top:clamp(24px,3vw,40px)}
+.reel h2,.h2{font:800 clamp(32px,5vw,52px)/1.05 Syne,sans-serif;margin:0 0 24px;text-wrap:balance}
+.rule{font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif!important;letter-spacing:normal;text-transform:uppercase;margin:0 0 28px!important;padding:22px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.rule{overflow:hidden;white-space:nowrap}
+.rule .track{display:inline-flex;align-items:center;will-change:transform;animation:reelmq 12s linear infinite}
+.rule .track span{display:inline-flex;align-items:center}
+.rule .dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--a);margin:0 .55em}
+@keyframes reelmq{to{transform:translateX(-50%)}}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note a{color:var(--dim);text-decoration:none}.note a:hover{color:var(--ink)}
+.player{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000 url(assets/reel-poster.jpg) center/cover;box-shadow:0 0 0 1px var(--line),0 30px 80px -20px rgba(123,44,255,.35)}
+.play{position:absolute;inset:0;margin:auto;width:clamp(72px,10vw,112px);height:clamp(72px,10vw,112px);border-radius:50%;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--p),var(--o));display:grid;place-items:center;transition:transform .3s}
+.play:hover{transform:scale(1.08)}
+.play svg{width:34%;margin-left:8%}
+.note{font-size:13px;color:var(--dim);margin-top:12px}
+
+/* marquees */
+.mq{padding:clamp(14px,2.5vw,32px) 0;overflow:hidden;border-block:1px solid var(--line)}
+.row{white-space:nowrap;font:800 clamp(24px,3.7vw,53px)/1.05 Syne,sans-serif;will-change:transform}
+.row span{display:inline-flex;align-items:center;gap:.35em;padding-right:.35em}
+.row.b{color:var(--bg);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.glyph{display:inline-block;width:.55em;height:.55em}
+
+/* statement */
+.say{font:700 clamp(24px,3.4vw,48px)/1.2 Syne,sans-serif;margin:0;max-width:30ch;text-wrap:pretty}
+.say .w{color:#2c2931;transition:color .25s}
+.say .w.on{color:#7a7680} /* a shade lighter than the waveform's lower half */
+.say .w.hot{color:var(--a)}
+
+/* services accordion */
+.svc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.svc li{position:relative;border-bottom:1px solid var(--line);overflow:hidden;cursor:pointer;outline:none}
+.svc li::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--p),var(--o));opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1)}
+.svc .top{position:relative;display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:16px;padding:22px 12px}
+.svc .n{font:500 14px Syne,sans-serif;color:var(--dim);transition:color .25s}
+.svc h3{margin:0;font:800 clamp(24px,4.6vw,62px)/1 Syne,sans-serif;text-transform:uppercase;transition:color .4s,transform .55s cubic-bezier(.22,1,.36,1)}
+.svc .ar{font-size:clamp(24px,3vw,40px);transition:transform .55s cubic-bezier(.22,1,.36,1),color .25s}
+.svc .body{position:relative;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1)}
+.svc .body>div{overflow:hidden;min-height:0}
+.svc .body p{margin:0;padding:0 12px 24px 88px;max-width:728px;font-size:17px;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .55s cubic-bezier(.22,1,.36,1)}
+.svc li.open .body p{opacity:1;transform:none;transition-delay:.06s}
+.svc li.open::before{opacity:1}
+.svc li.open h3{color:#0a0a0b;transform:translateX(10px)}
+.svc li.open .n,.svc li.open .ar,.svc li.open p{color:#0a0a0b}
+.svc li.open .ar{transform:rotate(90deg)}
+.svc li.open .body{grid-template-rows:1fr}
+.svc li:focus-visible{box-shadow:inset 0 0 0 2px var(--a)}
+
+/* contact */
+.contact{position:relative;overflow:hidden;text-align:left}
+.contact .big{display:inline-block;font:800 clamp(20px,5vw,72px)/1.05 Syne,sans-serif;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(90deg,var(--ink),var(--ink)) 0 100%/0 3px no-repeat;transition:background-size .5s}
+.contact .big:hover{background-size:100% 3px}
+.links{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:28px;font:600 15px Syne,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.links a{text-decoration:none;color:var(--a)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:24px max(5vw,16px);color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+.sample{display:block;font-size:13px;color:var(--dim);margin-top:18px}
+
+/* cursor */
+.cx{position:fixed;left:0;top:0;transform:translate(-300px,-300px);width:0;height:0;pointer-events:none;z-index:62;opacity:0;transition:opacity .2s}
+body.cur .cx{opacity:1}
+#ring{mix-blend-mode:difference}
+#cur .pl,#ring .ci{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+#cur .pl{width:52px;height:52px;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#cur .pl::before,#cur .pl::after{content:"";position:absolute;background:var(--a);border-radius:1px}
+#cur .pl::before{left:0;right:0;top:50%;height:12px;margin-top:-6px}
+#cur .pl::after{top:0;bottom:0;left:50%;width:12px;margin-left:-6px}
+#ring .ci{width:52px;height:52px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#cur.hov .pl{transform:translate(-50%,-50%) rotate(45deg) scale(0);opacity:0}
+#ring.hov .ci{transform:translate(-50%,-50%) scale(1)}
+#cur.star .pl{opacity:0}
+#star{position:fixed;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:61;opacity:0;transform:scale(.3);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+#star.on{opacity:1;transform:scale(1)}
+#star svg{width:100%;height:100%;animation:spin 3s linear infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.cur,body.cur *{cursor:none!important}
+/* short landscape screens (laptops with display scaling): size type by height too so nothing feels cramped.
+   Phones (<=600 wide), upright tablets and tall desktop screens are untouched. */
+@media(min-width:601px) and (orientation:landscape),(min-width:1101px){ /* type scales with the shorter of width and height on every desktop, so zoom levels keep the same proportions */
+ .name{font-size:clamp(30px,min(8.4vw,11.5vh),150px)}
+ .sub{font-size:clamp(15px,min(2.2vw,2.8vh),42px);margin-top:clamp(4px,.6vh,10px)}
+ .band{padding:clamp(48px,min(8vw,9vh),120px) max(8vw,16px)}
+ .rule{font-size:clamp(24px,min(4.6vw,5.8vh),62px)!important;padding:16px 0}
+ .row{font-size:clamp(24px,min(3.7vw,4.8vh),53px)}
+ .mq{padding:clamp(14px,min(2.5vw,2.5vh),32px) 0}
+ .say{font-size:clamp(22px,min(3.4vw,4.4vh),48px)}
+ .svc h3{font-size:clamp(22px,min(4.6vw,5.8vh),62px)}
+ .svc .ar{font-size:clamp(22px,min(3vw,4vh),40px)}
+ .svc .top{padding:16px 12px}
+}
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){nav ul{gap:14px}nav ul a{font-size:12px}.svc .top{grid-template-columns:24px 1fr auto;gap:10px;padding:18px 4px}.svc li.open h3{transform:none}
+ .sub{font-size:clamp(13px,3.9vw,17px);line-height:1.35}.sub i{display:block;height:0;overflow:hidden;padding:0}.svc .body p{padding-left:54px}}
+@media(prefers-reduced-motion:reduce){.name span{animation:none;opacity:1;transform:none}}
+.links a{background:none;-webkit-text-fill-color:#9a33e0;color:#9a33e0} /* violet */
+.say .w.hot{background:none;-webkit-text-fill-color:#f4f1ec;color:#f4f1ec} /* highlighted words in white */
+.sub{background:var(--ag);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub i{-webkit-text-fill-color:var(--dim)}
+.rule .dot,#cur .pl::before,#cur .pl::after{background:linear-gradient(135deg,#7b2cff,#ff5a36)}
+/* side-stripes layout */
+.pin{position:relative}
+.hero{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#rib{position:fixed;inset:0;width:100%;height:100%;z-index:28;pointer-events:none}
+.hero .cue{top:auto}
+#about{padding-top:clamp(40px,6vw,96px)}
+@media(min-width:601px) and (orientation:landscape),(min-width:1101px){.say{max-width:none}nav ul{display:none}nav .mk{display:none}.after .wrap{max-width:var(--cw,1240px)}} /* desktop: no nav words, the name sits at the top */ /* bio runs the full width of the services list below it */
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){#about{padding-top:calc(36px + 18.4vw)}} /* phones: room for the waveform above the bio */
+@media(max-width:600px),(orientation:portrait) and (max-width:1100px){.hreel .rule{padding:7px 0}}
+@media(min-width:601px) and (max-height:520px){.hreel .rule{font-size:clamp(12px,4vh,20px)!important;padding:4px 0}#cue{font-size:10px}.sub{margin-top:4px}nav{padding-top:10px!important;padding-bottom:10px!important}nav ul{display:none}.say{margin:0 auto}} /* phones on their side */
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div id="ring" class="cx"><span class="ci"></span></div><div id="cur" class="cx"><span class="pl"></span></div>
+<div id="star"><svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7b2cff"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs><g id="arms"></g><circle r="6" fill="#0a0a0b"/></svg></div>
+
+<nav><a class="mk" href="#top">MH</a><ul><li><a href="#top">Reel</a></li><li><a href="#work">What I do</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+
+<div class="band-top" id="bandTop"></div>
+<div class="hero-in" id="head">
+  <h1 class="name" id="name" aria-label="Matt Heale"></h1>
+  <p class="sub">Video game sound designer<i>/</i>Cinematics specialist</p>
+</div>
+<div class="pin" id="pin"><header class="hero" id="top">
+  <div class="hreel hreel2" id="hreelTop"><h2 class="rule" aria-hidden="true"><span class="track rev" aria-hidden="true"></span></h2></div>
+  <div class="player hp" id="reel"><button class="play" aria-label="Play reel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></button></div>
+  <div class="hreel hreel2" id="hreel"><h2 class="rule" aria-label="Reel"><span class="track" id="reelTrack" aria-hidden="true"></span></h2></div>
+  <div class="cue" id="cue">Scroll</div>
+</header></div>
+<canvas id="rib" aria-hidden="true"></canvas>
+
+<div class="after" id="after">
+<section class="band" id="about" style="position:relative"><canvas class="wave" id="wave" aria-hidden="true"></canvas><div class="wrap">
+  <p class="say" id="say">Hi. I'm Matt, a sound designer based in Sheffield, UK. I've been professionally making audio for video games for over two years with a focus on cinematic sound design. I believe that all games big and small, benefit from high quality sound design that is both informative and expressive.</p>
+</div></section>
+
+
+
+<section class="band" id="work" style="padding-top:0" aria-label="What I do"><div class="wrap">
+  <ul class="svc" id="svc"></ul>
+</div></section>
+
+
+<section class="band contact" id="contact"><div class="wrap">
+  <a class="big" id="mail" href="mailto:contact@matthealesound.com">contact@matthealesound.com</a>
+  <div class="links"><a href="https://www.linkedin.com/in/matthewheale">LinkedIn ↗</a><a href="#top">Watch the reel ↑</a></div>
+</div></section>
+
+<footer><span>© 2026 Matt Heale</span><span>matthealesound.com</span></footer>
+</div>
+
+<script>
+// phone layout: phones, and tablets held upright (portrait up to 1100px wide); must match the CSS @media rules
+const MQ_MOB=matchMedia('(max-width:600px),(orientation:portrait) and (max-width:1100px)'),isMob=()=>MQ_MOB.matches;
+
+document.querySelectorAll('.rule .track').forEach(t=>t.innerHTML='<span>REEL<i class="dot"></i></span>'.repeat(8));
+{
+const C=['#7b2cff','#9a33e0','#b33cc4','#c544a3','#d64c84','#e85365','#ff5a36'];
+const reduce=false;
+
+/* name letters */
+const nm=document.getElementById('name');
+nm.innerHTML=[...'MATT HEALE'].map((c,i)=>c===' '?'<span>&nbsp;</span>':`<span style="animation-delay:${.08+i*.05}s">${c}</span>`).join('');
+
+/* six stripes, three down each side of the page. Scrolling slides the left three up and the right three down,
+   one after another; the page itself only starts to move once they have all gone. */
+const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=document.getElementById('rib'),rc=rib.getContext('2d');
+const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
+const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
+const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1,w:0,h:null},{x:0,v:0,k:150,z:.33,a:0,d:-1,w:0,h:null}];let sprIdle=0; // M/H elastic springs (see bob below)
+const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
+let LOWH=false,MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
+// lo-fi texture laid only over stripe pixels
+const tex=(()=>{const t=document.createElement('canvas');t.width=t.height=192;const x=t.getContext('2d'),im=x.createImageData(192,192);
+ for(let i=0;i<im.data.length;i+=4){const v=Math.random();const lit=v>.5;im.data[i]=im.data[i+1]=im.data[i+2]=lit?255:0;im.data[i+3]=Math.round(Math.abs(v-.5)*2*34);}
+ x.putImageData(im,0,0);x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<192;y+=3)x.fillRect(0,y,192,1);return t;})();
+let texP=null;
+const fitName=()=>{nm.style.fontSize='';const mk=document.querySelector('nav .mk').getBoundingClientRect(),w=nm.getBoundingClientRect().width;
+ let avail=head.clientWidth-parseFloat(getComputedStyle(head).paddingLeft)*2;if(!isMob())avail=Math.min(avail,innerWidth-2*(mk.right+20)); // desktop: the name sits beside the MH mark, never over it
+ if(w>avail*.96){const fs=parseFloat(getComputedStyle(nm).fontSize);nm.style.fontSize=(fs*avail*.96/w).toFixed(1)+'px';}};
+// layout height = the screen with the browser bars showing (100svh), so nothing jumps when the address bar slides away
+const svh=document.createElement('div');svh.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';document.body.appendChild(svh);
+const build=()=>{
+ fitName();
+ const mob=isMob();
+ const lowH=!mob&&svh.offsetHeight<=520;LOWH=lowH;document.documentElement.classList.toggle('lowh',lowH);dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
+ const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;FD=fade;solidH=solid+fade;
+ bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
+ document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
+ Wd=document.documentElement.clientWidth||innerWidth;Ht=Math.min(innerHeight,svh.offsetHeight||innerHeight);const dpr=devicePixelRatio||1;rib.width=Wd*dpr;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);
+ // stripes hug the page edges
+ const sw=mob?9:Math.round(Math.min(160,Math.max(35,Wd*.052))),sg=mob?2:Math.max(3,Math.round(sw*.06)),m=mob?0:16,gv=mob?6:Math.round(Math.max(10,sw*.3));
+ const NS=4,block=NS*sw+(NS-1)*sg,clear=m+block+gv; // stripes sit right against the video's sides
+ // first screen: name, top REEL banner, the biggest video that fits between the stripes, bottom REEL banner, scroll prompt
+ const low=!mob&&Ht<=520; // phones on their side: the video alone, as big as the height allows
+ [ht,hr0,cue].forEach(e=>e.style.display=low?'none':'');
+ const gap=mob?3:low?0:16,cueH=mob?40:low?12:46,bh=low?0:ht.offsetHeight;
+ // phones: the top banner sits as far below the subtitle as the subtitle sits below the name (measured on the letters)
+ const nb=document.getElementById('name').getBoundingClientRect(),sb=document.querySelector('#head .sub').getBoundingClientRect();
+ const oy0=mob?Math.round(sb.bottom-6+(sb.top-nb.bottom+11)):solidH+10;
+ const avail=Ht-oy0-2*bh-2*gap-cueH;
+ const pw=Math.round(lowH?Wd*.56:mob?Math.min(Wd-2*Math.max(16,Wd*.05),avail*16/9):Math.min(Wd-2*clear,Wd/Ht>=16/9-.01?avail*16/9:Math.max(avail*16/9,Math.min(Wd*.52,(Ht-oy0-bh-gap-8)*16/9)))), /* desktop: 16:9 and wider screens (incl. ultrawide) fit both REEL banners on screen; narrower ones (tablets) get at least 52% of the width like the 16:9 desktop (as long as the video itself fits on screen; the bottom banner may sit just below) */ /* sideways phones: the video is as wide as the text column (56% of the width) */ph=Math.round(pw*9/16),sp=mob?0:Math.max(0,avail-ph)/2; // phones: near full width, sitting high
+ [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
+ ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
+ cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
+ const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
+
+ // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
+ // the text column is as wide as the reel (plus the stripe gap), so the stripes hug the reel and run down beside the text
+ const gm0=Math.max(12,Math.round(sw*.25));document.documentElement.style.setProperty('--cw',mob?'':Math.round(lowH?Wd*.56:pw+2*(gv-gm0))+'px'); // sideways phones: the text column takes the same share of the width as on desktop
+ const sv=document.getElementById('svc').getBoundingClientRect(),gm=Math.max(12,Math.round(sw*.25)),room=Math.max(4*4+3*sg,Math.min(block,sv.left-2*gm)),tw=(room-3*sg)/4;
+ const xl2=sv.left-gm-room,xr2=sv.right+gm;
+ const ft=document.querySelector('footer');ft.style.paddingLeft=ft.style.paddingRight=mob?'':Math.round(sv.left)+'px'; // footer lines up with the content, clear of the stripes
+ // one stripe flush to each edge of the page, there the whole time; the M/H badges sit in the margins either side of the reel
+ const ew=Math.round(sw);MBL=[ew,sv.left];MBR=[sv.right,Wd-ew]; // each badge is centred in the space between the content column and its edge stripe
+ ST=[{x:0,w:ew,x2:0,w2:ew,p:0,v:1.1,up:true,k:0},{x:Wd-ew,w:ew,x2:Wd-ew,w2:ew,p:1,v:-.9,up:false,k:4}];
+ // scroll spent on the stripes before the page moves
+ // phones keep the original fanning ribbons, running from under the subtitle behind the reel
+ MOB=mob;rib.style.zIndex=mob?1:'';hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
+ if(mob){ST=[];buildRib();
+  // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
+  CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
+  RW.skip=true; /* measuring only: no words (drawing them 400 times here froze phones) */
+  for(let k=1;k<=400;k++){const q=k/400;drawRib(q);if(tip<=CUT){QE=q;break}}RW.skip=false;
+  T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.4); // desktop hold: the reel stays put for 40% of a screen of scrolling, then the page moves
+ // phones: the reel block is only as tall as it needs to be, so the bio rises up under it while the ribbons leave
+ // and comes to rest just below the bottom banner (it never covers it)
+ // sideways phones: if the full-width video is taller than the space under the name, the reel block grows and scrolls
+ // up until the video's bottom is on screen, then holds there (sticky with a negative top)
+ const lowHH=mob?Ht:Math.max(Ht,Math.round(lowH?parseFloat(hp.style.top)+ph+12:parseFloat(cue.style.top)+28));
+ heroHG=mob?Math.round(parseFloat(cue.style.top)+30):lowHH;const heroH=mob?Math.round(parseFloat(cue.style.top)+30):lowHH;hero.style.height=mob||lowHH>Ht?heroH+'px':'';hero.style.top=!mob&&lowHH>Ht?(Ht-lowHH)+'px':'';
+ pin.style.height=(heroH+T)+'px';pin.style.marginBottom='';
+ // phones: the bio travels a little faster than the scroll while the ribbons reel up, so its first line is waiting just
+ // below the screen on load and shows as soon as scrolling starts; it still lands exactly under the bottom banner
+ const padT=parseFloat(getComputedStyle(document.getElementById('about')).paddingTop)||0;
+ AO=mob?Math.max(0,heroH+T-(Ht-padT+8)):0;lift();
+ want=cur=prog();draw();
+};
+const prog=()=>Math.min(T,Math.max(0,scrollY));
+const lift=()=>{ // phones: the bio follows right under the ribbon ends as they reel up, landing under the bottom banner
+ if(!MOB){aft.style.transform='';return}
+ const nat=pin.offsetTop+pin.offsetHeight-scrollY,want=Math.max(heroHG,tip+6);
+ aft.style.transform=scrollY>=T?'':'translateY('+(want-nat).toFixed(1)+'px)'};
+/* phone ribbons (the original look): seven ribbons on a fixed track, straight then fanning out; scrolling reels them
+   up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
+let MOB=false,R=[],big=1,CUT=0,QE=1,tip=0,heroHG=0;const MRATE=2.2;
+const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
+const buildRib=()=>{
+ const oy=solidH,sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
+ const cx=500,w=60,g=8,st=150,VH=460,fan=3.4,yTop=-40;
+ R=[];
+ for(let i=0;i<7;i++){
+  const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan,L=[],Rr=[];
+  for(let k=0;k<=60;k++){const y=yTop+(Y(st)-yTop)*k/60;L.push([X(x0),y]);Rr.push([X(x1),y]);}
+  for(let k=1;k<=90;k++){const u=k/90;L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}
+  const S=[0];for(let k=1;k<L.length;k++){const mx=(L[k][0]+Rr[k][0])/2-(L[k-1][0]+Rr[k-1][0])/2,my=L[k][1]-L[k-1][1];S.push(S[k-1]+Math.hypot(mx,my));}
+  const k0=L.findIndex(q=>q[1]>=oy);R.push({L,Rr,S,s0:S[k0]-(L[k0][1]-oy),tot:S[S.length-1],c:C[i]});
+ }
+ const G=R.map(r=>r.tot-r.s0),gmin=Math.min(...G),avg=G.reduce((n,g)=>n+g,0)/G.length,D1=Math.min(...R.map(r=>r.tot))*.3;
+ const dRef=D1+.5*(avg-D1),Rb=.4*(gmin-D1),ORD=[-.2,.3,-.3,.15,.35,-.25,.05];
+ R.forEach((r,i)=>{const g=G[i]-D1,Ri=Rb*(1+ORD[i]),DL=(g*dRef-Ri*D1)/(g-Ri),k=g/(DL-D1);r.f=d=>d<D1?d:D1+(d-D1)*k;r.T=D1+(r.tot-D1)/k});
+ big=Math.max(...R.map(r=>r.T));R.oy=oy;R.yb=Math.max(...R.map(r=>r.L[r.L.length-1][1]));
+};
+const at=(r,s)=>{const S=r.S;let k=1;while(k<S.length-1&&S[k]<s)k++;const t=Math.min(1,Math.max(0,(s-S[k-1])/((S[k]-S[k-1])||1)));
+ const m=(A,B)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return [m(r.L[k-1],r.L[k]),m(r.Rr[k-1],r.Rr[k]),k];};
+// words on the phone ribbons, like the desktop edge stripes: every tool in turn, running along each ribbon and getting
+// bigger as the ribbon widens towards you; scrolling down sends them up the ribbon (against the scroll)
+// words on the phone ribbons, like the desktop edge stripes: every tool in turn, running along each ribbon and getting
+// bigger as the ribbon widens towards you; scrolling down sends them up the ribbon (against the scroll).
+// The words are drawn once into one small strip image (an ImageBitmap, so it stays on the graphics chip); each frame just
+// slides slices of it along the ribbons. If the phone still can't keep up, the words switch themselves off.
+const RW={bm:null,tot:0,F:24,busy:false,skip:false,off:[]};
+const RIBWORDS=true; /* off on the live page: on Matt's Android phone the image-slice words made the ribbons strobe (2026-12-14) */
+// lighter method (on test page): whole words, plain text, font sizes rounded to 2px steps so the phone's text cache stays small
+const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
+const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;
+ if(!RW.wl){rc.save();rc.font='800 10px Syne,sans-serif';const ws=TOOLS.map(t=>t.toUpperCase()),wl=ws.map(t=>rc.measureText(t).width),gap=rc.measureText('  \u2022  ').width;
+  const off=[];let acc=0;for(let j=0;j<ws.length;j++){off.push(acc);acc+=wl[j]+gap}rc.restore();RW.ws=ws;RW.wl=wl;RW.off=off;RW.tot=acc;RW.dot=gap;}
+ const i=R.indexOf(r),REF=10,tot=RW.tot,L=r.L,Rr=r.Rr,S=r.S;
+ rc.save();
+ try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';let cur='';
+ let v=Math.max(0,scrollY)*.5+RW.off[i%8]+i*13;
+ for(let k=1;k<L.length;k++){const s0=S[k-1],s1=S[k],fw=Math.hypot(Rr[k][0]-L[k][0],Rr[k][1]-L[k][1]),fs=Math.max(2,fw*.42),dv=(s1-s0)*REF/fs;
+  if(s1>=a-40&&s0<=b&&fs>=5){
+   // each word whose start falls in this stretch is drawn there, straight, along the stretch's direction
+   const n0=Math.floor(v/tot);
+   for(let n=n0;n*tot<=v+dv;n++)for(let j=0;j<8;j++){const w0=n*tot+RW.off[j];if(w0<v||w0>=v+dv)continue;const t=(w0-v)/dv;
+    const x0=(L[k-1][0]+Rr[k-1][0])/2,y0=(L[k-1][1]+Rr[k-1][1])/2,x1=(L[k][0]+Rr[k][0])/2,y1=(L[k][1]+Rr[k][1])/2;
+    const sz=Math.min(60,Math.max(6,Math.round(fs/2)*2)),f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}
+    rc.setTransform(1,0,0,1,0,0);const DP=devicePixelRatio||1;const ang=Math.atan2(y1-y0,x1-x0);
+    rc.setTransform(Math.cos(ang)*DP,Math.sin(ang)*DP,-Math.sin(ang)*DP,Math.cos(ang)*DP,(x0+(x1-x0)*t)*DP,(y0+(y1-y0)*t)*DP);
+    rc.fillText(RW.ws[j],0,0);}}
+  v+=dv;}
+ }finally{rc.restore();}};
+const drawRib=q=>{
+ // the ribbons' ends all rise together: every tail sits on the same level line, which climbs from the bottom of the
+ // screen to the top as you scroll (Matt 2026-12-14: recede at the same rate)
+ const D=q*big,yT=R.yb-Math.min(1,q)*(R.yb-R.oy+2);tip=0;
+ const arcAtY=r=>{const L=r.L;let k=1;while(k<L.length-1&&L[k][1]<yT)k++;const y0=L[k-1][1],y1=L[k][1],t=Math.min(1,Math.max(0,(yT-y0)/((y1-y0)||1)));return r.S[k-1]+(r.S[k]-r.S[k-1])*t};
+ for(const r of R){const a=Math.max(0,r.s0-D),b=arcAtY(r);if(b<=a)continue;
+  const [la,ra,ka]=at(r,a),[lb,rb,kb]=at(r,b),P=new Path2D();tip=Math.max(tip,lb[1],rb[1]);P.moveTo(la[0],la[1]);
+  for(let k=ka;k<kb;k++)P.lineTo(r.L[k][0],r.L[k][1]);P.lineTo(lb[0],lb[1]);P.lineTo(rb[0],rb[1]);
+  for(let k=kb-1;k>=ka;k--)P.lineTo(r.Rr[k][0],r.Rr[k][1]);P.lineTo(ra[0],ra[1]);P.closePath();rc.fillStyle=r.c;rc.fill(P);ribWords(r,a,b,P);}
+};
+const hideTop=()=>{ // ribbons vanish into a soft line just under the subtitle
+ const oy=R.oy,e=10,g1=rc.createLinearGradient(0,oy,0,oy+e);
+ g1.addColorStop(0,'rgba(0,0,0,1)');g1.addColorStop(.55,'rgba(0,0,0,.35)');g1.addColorStop(1,'rgba(0,0,0,0)');
+ rc.globalCompositeOperation='destination-out';rc.fillStyle='#000';rc.fillRect(0,0,Wd,oy);rc.fillStyle=g1;rc.fillRect(0,oy,Wd,e);rc.globalCompositeOperation='source-over';
+};
+const CR=C.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const pal=u=>{u=((u%2)+2)%2;if(u>1)u=2-u;const f=u*6,i=Math.min(5,Math.floor(f)),k=f-i,A=CR[i],B=CR[i+1]; // ping-pongs purple -> orange -> purple
+ return 'rgb('+A.map((a,j)=>Math.round(a+(B[j]-a)*k)).join(',')+')'};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const draw=()=>{
+ // desktop / sideways: the edge stripes always run the full screen height, whatever the address bar or a rotation did
+ if(!MOB&&ST.length&&Math.abs(innerHeight-Ht)>1){Ht=innerHeight;const dpr=devicePixelRatio||1;rib.height=Ht*dpr;rib.style.height=Ht+'px';rc.setTransform(dpr,0,0,dpr,0,0);}
+ const q=T?cur/T:0;cue.style.opacity=Math.max(0,.8-q*4);
+ rc.clearRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
+ // desktop: the stripes stay beside the reel; scrolling slides their colours along the purple-orange scale
+ // (each its own way and pace), then they leave with the reel once the page moves on
+ const sy=Math.max(0,scrollY),RUN=sy*(Ht+4-solidH)/T,u=1 /* stripes sit in the margins from the start */,ph=sy/Ht;
+ // the M and H badges: a ringed letter either side of the reel in the name's style (off-white, red/cyan split, glow),
+ // spinning like a coin (half a turn) and pulsing through the theme colours, until the stripes cover them
+ if(ST.length&&!MOB){
+  const tm=performance.now()/1000;
+  [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=Math.min((x1-x0)*.42,Ht*.12),cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
+   if(cy+rad*1.5<0)return;rc.save();
+   rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
+   const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
+    if(blur){rc.shadowColor=col;rc.shadowBlur=blur;}
+    rc.beginPath();rc.arc(0,0,rad-rc.lineWidth/2,0,Math.PI*2);rc.stroke();rc.fillText(ch,0,rad*.04);rc.restore();};
+   // scrolling turns them (3/4 turn per page); once you stop they slowly turn back to face you (see bob below)
+   const ang=SPR[dir>0?0:1].a;
+   mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
+   rc.restore();});}
+ for(const s of ST){
+  const x=s.x2,w=s.w2;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,solidH,w,Ht-solidH);} // starts with a hard edge just below the header's fade; colour drifts along the purple-orange scale as you scroll
+ // words on the edge stripes: every tool in turn, on a belt that runs against the scroll (scroll down, words go up)
+ for(const s of ST){
+  const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,solidH,s.cw,Ht-solidH);rc.clip();
+  rc.translate(s.cx+s.cw*.03+fs*.42,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
+  const t=TOOLS.slice(s.k).concat(TOOLS.slice(0,s.k)).map(w=>w.toUpperCase()+'  •  ').join(''),tw=rc.measureText(t).width;
+  rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
+  let y=-((sy%tw)+tw)%tw;for(;y<Ht;y+=tw)rc.fillText(t,y,0);
+  rc.restore();}
+ if(MOB){drawRib(q*QE);lift()}
+ if(!texP)texP=rc.createPattern(tex,'repeat');
+ rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
+ if(MOB)hideTop();
+ else if(ST.length){ // desktop: stripes fade out toward the bottom of the screen, and stop dead at the footer's line
+  // hard edges only: the stripes run to the bottom of the screen and stop dead at the footer's line
+  const ft=document.querySelector('footer').getBoundingClientRect().top;
+  if(ft<Ht){rc.globalCompositeOperation='destination-out';rc.fillStyle='#000';rc.fillRect(0,ft,Wd,Ht-ft+1);rc.globalCompositeOperation='source-over';}}
+};
+// is a screen point over a visible stripe? (used by the cursor)
+window.overRib=(x,y)=>ST.some(s=>x>=s.cx&&x<=s.cx+s.cw&&y>=s.y&&y<=s.y+Ht&&y>solidH);
+const place=()=>{},setHead=()=>{};
+const loop=()=>{cur+=(want-cur)*.14;if(Math.abs(want-cur)<.3)cur=want;draw();
+ if(cur!==want)requestAnimationFrame(loop);else run=0;};
+const kick=()=>{if(!run){run=1;requestAnimationFrame(loop)}};
+addEventListener('scroll',()=>{lift();want=prog();if(!MOB)draw();kick()},{passive:true});
+let lastW=innerWidth,lastH=0;const onRs=()=>{const h=svh.offsetHeight;if(innerWidth===lastW&&h===lastH)return;lastW=innerWidth;lastH=h;build()}; // address bar showing/hiding changes nothing
+addEventListener('resize',onRs);build();lastH=svh.offsetHeight;
+// phones report the new size in steps while rotating, so lay out again once it has settled
+let rotT=0;const settle=()=>{clearTimeout(rotT);rotT=setTimeout(()=>{lastH=-1;onRs();setTimeout(()=>{lastH=-1;onRs()},350)},120)};
+addEventListener('orientationchange',settle);if(screen.orientation)screen.orientation.addEventListener('change',settle);
+let setW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==setW){setW=innerWidth;settle()}}); // any width change (rotation, split screen): lay out again once it settles
+// safety net: if the sideways-phone layout doesn't match the screen we're on (a rotation measured mid-turn), redo it
+addEventListener('scroll',()=>{const lw=!isMob()&&svh.offsetHeight<=520;if(lw!==LOWH){lastH=-1;onRs()}},{passive:true});
+addEventListener('pageshow',()=>{lastH=-1;onRs()});
+// keep the M/H badges bobbing while they're still on show (desktop, before the stripes have covered them)
+// elastic: the M and H hang on springs from the screen. Scrolling leaves them behind for a moment (they're dragged
+// along with the page), then they spring back with a little overshoot once you stop. Each has its own spring so they
+// never move as one.
+let sprY=scrollY,sprT=0;
+const bob=t=>{const dt=Math.min(.04,sprT?(t-sprT)/1000:1/60);sprT=t;const dy=scrollY-sprY;sprY=scrollY;sprIdle=dy?0:sprIdle+dt;const pg=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ for(const s of SPR){
+  // scroll spins the coin (3/4 turn per page). When you stop it carries on the way it was turning and eases into the
+  // next face-on position ahead (critically damped: no reversing, no bounce), then rests there.
+  if(dy){const rate=s.d*1.5*Math.PI*dy/pg/dt;s.w+=(rate-s.w)*(1-Math.exp(-dt*14));s.a+=s.w*dt;s.h=null;}
+  else{ // glide on at about the speed it had (never slower than a gentle crawl), then brake smoothly into place
+   if(s.h==null){const sg=s.w>.02?1:s.w<-.02?-1:0;s.h=sg>0?Math.ceil(s.a/Math.PI+1e-6)*Math.PI:sg<0?Math.floor(s.a/Math.PI-1e-6)*Math.PI:Math.round(s.a/Math.PI)*Math.PI;s.c=Math.max(.5,Math.abs(s.w));}
+   const dist=s.h-s.a,vt=Math.sign(dist)*Math.min(s.c,Math.sqrt(2*1.1*Math.abs(dist)));s.w+=(vt-s.w)*(1-Math.exp(-dt*6));s.a+=s.w*dt;
+   if((s.h-s.a)*Math.sign(dist)<=0)s.a=s.h; // never past it, never back
+   if(Math.abs(s.a-s.h)<.002){s.a=s.h;s.w=0;}}
+  s.x-=Math.max(-25,Math.min(25,dy*.4));const cl=(a,m)=>Math.max(-m,Math.min(m,a)); // a fast flick can only pull so hard in one frame
+  const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){const a=-s.k*s.x-2*s.z*Math.sqrt(s.k)*s.v;s.v=cl(s.v+a*h,700);s.x=cl(s.x+s.v*h,60);} // hard caps: never faster than 700px/s, never more than 60px from home
+  if(Math.abs(s.x)<.05&&Math.abs(s.v)<.05){s.x=0;s.v=0}}
+ if(!MOB&&ST.length&&!document.hidden)draw();requestAnimationFrame(bob)};requestAnimationFrame(bob);
+// smooth mouse-wheel scrolling (desktop): each wheel notch eases the page toward its target instead of jumping ~100px,
+// so the stripes, words and badges glide like they do when dragging the scrollbar. Ctrl+wheel (zoom), sideways and
+// phones keep the browser's own behaviour; dragging the scrollbar or using keys mid-glide cancels it.
+{let tgt=null,last=0,tp=0,run=false;const maxY=()=>document.documentElement.scrollHeight-innerHeight;
+ const step=t=>{if(tgt===null){run=false;return}
+  if(Math.abs(scrollY-last)>2){tgt=null;run=false;return} // something else moved the page
+  const dt=Math.min(.05,(t-(tp||t))/1000)||1/60;tp=t;tgt=Math.min(Math.max(0,tgt),maxY());
+  const k=1-Math.exp(-dt*9),d=tgt-scrollY,ny=Math.abs(d)<1.5?tgt:scrollY+Math.sign(d)*Math.max(1,Math.abs(d)*k);
+  scrollTo({top:ny,behavior:'instant'});last=scrollY;
+  if(ny===tgt){tgt=null;run=false;return}requestAnimationFrame(step)};
+ addEventListener('wheel',e=>{if(isMob()||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  let el=e.target;while(el&&el!==document.body){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return;el=el.parentElement} // let inner scrollers be
+  e.preventDefault();const d=e.deltaMode===1?e.deltaY*40:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY;
+  if(tgt===null)tgt=scrollY;tgt=Math.min(Math.max(0,tgt+d),maxY());
+  if(!run){run=true;last=scrollY;tp=0;requestAnimationFrame(step)}},{passive:false});}
+// a services row opening or closing moves the footer: redraw so the stripes follow it, frame by frame
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!MOB)draw()}).observe(document.querySelector('.after'));
+if(document.fonts)document.fonts.ready.then(build);
+
+/* REEL marquee: enough copies to overfill the line, doubled so the loop is seamless */
+
+
+/* reel: poster until clicked, then the YouTube player (privacy-enhanced domain) */
+const pl=document.querySelector('.player');
+pl.querySelector('.play').addEventListener('click',()=>{
+ const f=document.createElement('iframe');
+ f.src='https://www.youtube-nocookie.com/embed/2nOKlTw3d1g?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+ f.title='Matt Heale sound design reel';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
+ pl.innerHTML='';pl.appendChild(f);});
+
+/* email always on one line: size it to fill the content width */
+const mail=document.getElementById('mail');
+const fitMail=()=>{mail.style.fontSize='100px';const w=mail.parentElement.clientWidth,tw=mail.scrollWidth;mail.style.fontSize=Math.min(96,100*w/tw*.98).toFixed(1)+'px'};
+addEventListener('resize',fitMail);fitMail();if(document.fonts)document.fonts.ready.then(fitMail);
+
+/* the gap below the services list matches the gap above it (bio to list) */
+/* a Wilhelm-scream style waveform in the gap between the reel and the bio (desktop): mirrored bars, purple to orange.
+   Envelope is a stylised take on the scream (sharp onset, wavering cry, second louder burst, falling tail). */
+const WV=(()=>{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,N=150,a=[];
+ for(let i=0;i<N;i++){const t=i/(N-1);
+  let e=t<.04?t/.04:t<.42?.72+.12*Math.sin(t*38)+.06*Math.sin(t*91):t<.5?.72-(t-.42)*2.6:t<.56?.5+(t-.5)*8:t<.8?1-.1*Math.sin((t-.56)*30)-(t-.56)*.5:Math.max(.03,.84*Math.pow(1-(t-.8)/.2,1.6));
+  a.push(Math.max(.03,e*(.72+.28*rnd())));}return a})();
+const drawWave=()=>{const cv=document.getElementById('wave'),ab=document.getElementById('about'),sv=document.getElementById('say'),hr=document.getElementById('hreel');
+ if(!cv)return;if(LOWH){cv.style.display='none';return}cv.style.display='';const PH=isMob();
+ // the gap's final size, as it is once the reel lets go of the screen (the reel is pinned until scroll T)
+ // the waveform keeps the proportions Matt picked (option 1, made taller: height = 20% of width), and the gap opens up to fit it
+ ab.style.paddingTop='';const w=sv.getBoundingClientRect().width,h=Math.round(w*.2),dpr=devicePixelRatio||1;
+ if(PH){cv.style.top='18px';} // phones: in the room the CSS leaves above the bio
+ else{
+ const gapOf=()=>{const sy=Math.max(0,scrollY);return sv.getBoundingClientRect().top-(sy<T?T-sy:0)-hr.getBoundingClientRect().bottom};
+ let gap=gapOf();const need=h+56;if(gap<need){ab.style.paddingTop=(parseFloat(getComputedStyle(ab).paddingTop)+need-gap)+'px';gap=gapOf();}
+ cv.style.top=(sv.getBoundingClientRect().top-ab.getBoundingClientRect().top-gap/2-h/2)+'px';}
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ // smooth filled lobes, like a DAW overview: the top half off-white, the bottom half grey (each half its own shape), a hairline down the middle
+ const M=110,mid=h/2;let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+ const env=i=>WV[Math.min(WV.length-1,Math.round(i/(M-1)*(WV.length-1)))];
+ // outline traced from Matt's reference scream waveform (2026-12-13): top and bottom peaks, 110 columns
+ const up=[0.02,0.02,0.07,0.22,0.27,0.27,0.24,0.36,0.44,0.36,0.42,0.47,0.53,0.39,0.42,0.66,0.58,0.54,0.61,0.64,0.71,0.66,0.71,0.64,0.56,0.63,0.66,0.63,0.78,0.54,0.98,0.88,0.78,0.69,0.54,0.66,0.8,0.53,0.71,0.71,0.66,0.53,0.61,0.75,0.71,0.73,0.54,0.73,0.8,0.73,0.69,0.75,0.71,0.8,0.44,0.59,0.71,0.69,0.75,0.88,0.54,0.69,0.9,0.92,0.85,0.78,0.83,0.63,0.41,0.68,0.61,0.36,0.71,0.42,0.39,0.31,0.2,0.36,0.37,0.44,0.41,0.37,0.32,0.24,0.25,0.2,0.12,0.1,0.07,0.07,0.12,0.08,0.08,0.08,0.15,0.15,0.15,0.14,0.07,0.07,0.07,0.03,0.07,0.07,0.03,0.05,0.03,0.02,0.02,0.02].slice(),dn=[0,0,0.05,0.14,0.22,0.22,0.19,0.36,0.41,0.42,0.54,0.58,0.46,0.54,0.56,0.59,0.66,0.68,0.76,0.54,0.46,0.58,0.83,0.53,0.54,0.66,0.59,0.63,0.51,0.66,0.73,0.54,0.64,0.8,0.59,0.61,0.69,0.58,0.61,0.68,0.56,0.53,0.64,0.59,0.78,0.69,0.56,0.73,0.76,0.88,0.81,0.66,0.68,0.63,0.68,0.59,0.68,0.69,0.76,0.81,0.63,0.78,0.68,1,0.88,0.71,0.78,0.46,0.46,0.47,0.51,0.49,0.63,0.42,0.44,0.54,0.39,0.47,0.42,0.32,0.27,0.25,0.29,0.19,0.31,0.25,0.12,0.1,0.12,0.07,0.05,0.07,0.07,0.05,0.12,0.12,0.14,0.07,0.07,0.03,0.05,0.03,0.07,0.02,0.02,0.02,0,0,0,0].slice();
+ up[0]=dn[0]=up[M-1]=dn[M-1]=0;{const mx=Math.max(...up,...dn);for(let i=0;i<M;i++){up[i]/=mx;dn[i]/=mx;}} // tallest swell fills the height
+ const half=(arr,sg,col)=>{c.beginPath();c.moveTo(0,mid);const X=i=>i/(M-1)*w,Y=i=>mid-sg*arr[i]*(mid-1);
+  for(let i=0;i<M-1;i++){const p0=Math.max(0,i-1),p3=Math.min(M-1,i+2); // Catmull-Rom through every point, so the peaks keep their height
+   c.bezierCurveTo(X(i)+(X(i+1)-X(p0))/6,Y(i)+(Y(i+1)-Y(p0))/6,X(i+1)-(X(p3)-X(i))/6,Math.min(mid+mid,Math.max(0,Y(i+1)-(Y(p3)-Y(i))/6)),X(i+1),Y(i+1));}
+  c.lineTo(w,mid);c.closePath();c.fillStyle=col;c.fill();};
+ half(up,1,'#d9d6d0');half(dn,-1,'#55515a');
+ c.fillStyle='rgba(217,214,208,.55)';c.fillRect(0,mid-.5,w,1);};
+addEventListener('resize',()=>setTimeout(drawWave,120));setTimeout(drawWave,60);if(document.fonts)document.fonts.ready.then(()=>setTimeout(drawWave,120));
+const evenGap=()=>{const pinEl=document.getElementById('pin'),zone=document.getElementById('zone'),stage=document.getElementById('stage'),
+ work=document.getElementById('work'),contact=document.getElementById('contact'),list=document.getElementById('svc');
+ const bioBottom=document.getElementById('say').getBoundingClientRect().bottom+scrollY;
+ const listTop=list.getBoundingClientRect().top+scrollY,above=listTop-bioBottom;
+ work.style.paddingBottom='0px';contact.style.paddingTop=Math.max(24,Math.round(above))+'px';};
+addEventListener('resize',()=>setTimeout(evenGap,50));setTimeout(evenGap,0);if(document.fonts)document.fonts.ready.then(()=>setTimeout(evenGap,50));
+
+/* statement words light up with scroll */
+const say=document.getElementById('say');
+const hot=['cinematic','informative','expressive.'];
+say.innerHTML=say.textContent.split(' ').map(w=>`<span class="w${hot.includes(w)?' x':''}">${w}</span>`).join(' ');
+const ws=[...say.querySelectorAll('.w')];
+const lit=()=>{const r=say.getBoundingClientRect(),vh=innerHeight;
+ const p=Math.min(1,Math.max(0,(vh*.95-r.top)/(r.height+vh*.05)));const n=Math.round(p*ws.length);
+ ws.forEach((w,i)=>{w.classList.toggle('on',i<n);w.classList.toggle('hot',i<n&&w.classList.contains('x'))});};
+addEventListener('scroll',lit,{passive:true});lit();
+
+/* services accordion */
+const S=[['Sound design','Some text about my sound design approach and ethos'],
+ ['Implementation','Some text about my implementation skills'],
+ ['Cinematics','Some text about my experience and passion for working on cinematics']];
+const sl=document.getElementById('svc');
+sl.innerHTML=S.map((s,i)=>`<li tabindex="0"><div class="top"><span class="n">0${i+1}</span><h3>${s[0]}</h3><span class="ar">→</span></div><div class="body"><div><p>${s[1]}</p></div></div></li>`).join('');
+const lis=[...sl.children];let shown=null;
+const open=li=>{if(li===shown)return;shown=li;lis.forEach(l=>l.classList.toggle('open',l===li))};
+// rows open on real pointer movement only: when an opening row pushes the others under a still cursor,
+// no pointermove fires, so nothing flaps. No delays; CSS transitions pick up from wherever they are.
+lis.forEach(li=>li.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')open(li)}));
+sl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')open(null)});
+// service titles shrink together so the longest word always fits its column (phones)
+const h3s=[...sl.querySelectorAll('h3')];
+const fitSvc=()=>{h3s.forEach(h=>h.style.fontSize='');const fs=parseFloat(getComputedStyle(h3s[0]).fontSize);let k=1;
+ h3s.forEach(h=>{const words=h.textContent.split(' ');const box=h.clientWidth;const t=document.createElement('span');t.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:inherit';h.appendChild(t);
+  words.forEach(w=>{t.textContent=w;k=Math.min(k,box/t.getBoundingClientRect().width)});t.remove();h.style.whiteSpace=''});
+ if(k<1)h3s.forEach(h=>h.style.fontSize=(fs*k*.97).toFixed(1)+'px')};
+addEventListener('resize',fitSvc);fitSvc();if(document.fonts)document.fonts.ready.then(fitSvc);
+lis.forEach(li=>{li.addEventListener('focus',()=>{if(li.matches(':focus-visible'))open(li)});li.addEventListener('click',e=>{if(e.pointerType!=='mouse')open(shown===li?null:li)})});
+
+
+/* cursor: orange plus, turning into an inverting circle over clickable things */
+{
+ const cur=document.getElementById('cur'),ring=document.getElementById('ring'),star=document.getElementById('star');
+ document.getElementById('arms').innerHTML=C.map((c,i)=>`<rect x="-5" y="-46" width="10" height="92" rx="2" fill="${c}" transform="rotate(${i*180/7})"/>`).join('');
+ let mx=-99,my=-99;
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;document.body.classList.add('cur');mx=e.clientX;my=e.clientY;star.style.left=mx+'px';star.style.top=my+'px';cur.style.transform=ring.style.transform=`translate(${mx}px,${my}px)`});
+ const HOV='a,button,.svc li,.player,.mq';
+ let ovEl=false;const setH=()=>{const h=ovEl; /* only clickable things change the cursor (not the name or the stripes) */cur.classList.toggle('hov',h);ring.classList.toggle('hov',h)};
+ addEventListener('pointerover',e=>{if(e.target.tagName==='IFRAME'){document.body.classList.remove('cur');return} // the playing video takes the mouse (its own cursor shows): hide ours so it can't freeze at the edge
+  ovEl=!!e.target.closest(HOV);setH()});
+ // the mouse going into the video (or out of the window) shows up as a pointerout with nowhere to go: hide ours then too,
+ // and never draw ours over the video's own area while it's playing
+ addEventListener('pointerout',e=>{if(!e.relatedTarget)document.body.classList.remove('cur')});
+ addEventListener('pointermove',e=>{const f=document.querySelector('#reel iframe');if(!f)return;const r=f.getBoundingClientRect();
+  if(e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2)document.body.classList.remove('cur')});
+ addEventListener('blur',()=>{if(document.activeElement&&document.activeElement.tagName==='IFRAME')document.body.classList.remove('cur')});
+ addEventListener('pointermove',setH);addEventListener('scroll',setH,{passive:true});
+ document.addEventListener('pointerleave',()=>document.body.classList.remove('cur'));
+}
+}
+</script>
+</body>
+</html>
