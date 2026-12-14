@@ -235,6 +235,8 @@ const pin=document.getElementById('pin'),cue=document.getElementById('cue'),rib=
 const hp=document.getElementById('reel'),sub=document.querySelector('.sub'),head=document.getElementById('head'),bandTop=document.getElementById('bandTop');
 const hero=document.getElementById('top'),hr0=document.getElementById('hreel'),ht=document.getElementById('hreelTop');
 const SPR=window.__spr=[{x:0,v:0,k:190,z:.36,a:0,d:1,w:0,h:null},{x:0,v:0,k:150,z:.33,a:0,d:-1,w:0,h:null}];let sprIdle=0; // M/H elastic springs (see bob below)
+let RYB=0; /* where the straight stripes end below the reel */
+let RIBDY=0; /* straight stripes scroll with the page */
 let RDPR=1; /* the ribbon canvas's own pixel ratio (phones capped at 2) */
 const TOOLS=['Unity','Unreal','Godot','Wwise','FMOD','Reaper','C++','Blueprints'];
 let LOWH=false,MBL=[0,0],MBR=[0,0],VC=0,FD=22,ST=[],Wd=0,Ht=0,dockTop=0,solidH=0,T=1,cur=0,want=0,run=0,AO=0;const aft=document.querySelector('.after');
@@ -267,10 +269,12 @@ const build=()=>{
  const nb=document.getElementById('name').getBoundingClientRect(),sb=document.querySelector('#head .sub').getBoundingClientRect();
  const oy0=mob?Math.round(sb.bottom-6+(sb.top-nb.bottom+11)):solidH+10;
  const avail=Ht-oy0-2*bh-2*gap-cueH;
- const pw=Math.round(lowH?Wd*.56:mob?Math.min(Wd-2*Math.max(16,Wd*.05),avail*16/9):Math.min(Wd-2*clear,Wd/Ht>=16/9-.01?avail*16/9:Math.max(avail*16/9,Math.min(Wd*.52,(Ht-oy0-bh-gap-8)*16/9)))), /* desktop: 16:9 and wider screens (incl. ultrawide) fit both REEL banners on screen; narrower ones (tablets) get at least 52% of the width like the 16:9 desktop (as long as the video itself fits on screen; the bottom banner may sit just below) */ /* sideways phones: the video is as wide as the text column (56% of the width) */ph=Math.round(pw*9/16),sp=mob?0:Math.max(0,avail-ph)/2; // phones: near full width, sitting high
+ const pw=Math.round(lowH?Wd*.56:mob?Math.min(Wd-2*Math.max(16,Wd*.05),avail*16/9):Math.min(Wd-2*clear,Wd/Ht>=16/9-.01?avail*16/9:Math.max(avail*16/9,Math.min(Wd*.52,(Ht-oy0-bh-gap-8)*16/9)))), /* desktop: 16:9 and wider screens (incl. ultrawide) fit both REEL banners on screen; narrower ones (tablets) get at least 52% of the width like the 16:9 desktop (as long as the video itself fits on screen; the bottom banner may sit just below) */ /* sideways phones: the video is as wide as the text column (56% of the width) */ph=Math.round(pw*9/16),sp=mob?(STRAIGHT?Math.max(0,Math.round((Ht-oy0-(2*bh+2*gap+ph))*.3)):0):Math.max(0,avail-ph)/2 /* straight stripes centre the reel block between the subtitle and the screen bottom */; // phones: near full width, sitting high
  [hp,ht,hr0].forEach(e=>{e.style.width=pw+'px';e.style.left=Math.round((Wd-pw)/2)+'px'});
  ht.style.top=(oy0+sp)+'px';hp.style.top=(oy0+sp+bh+gap)+'px';hr0.style.top=(oy0+sp+bh+gap+ph+gap)+'px';VC=oy0+sp+bh+gap+ph/2;
  cue.style.top=(oy0+sp+2*bh+2*gap+ph+(low?8:14))+'px';
+ if(mob&&STRAIGHT){RYB=Math.round(Ht-(Ht-(oy0+sp+2*bh+2*gap+ph+sp))/2); /* black bar half its first height (Matt); lower stripes run longer */cue.style.top=Math.round((RYB+Ht)/2-cue.offsetHeight/2)+'px';}
+ hero.style.overflow=mob&&STRAIGHT?'visible':''; /* SCROLL sits in the bar, below the reel block */ /* stripes below the reel as long as those above; a black bar under them holds SCROLL (Matt) */
  const vl=Math.round((Wd-pw)/2),xl=vl-gv-block,xr=vl+pw+gv;
 
  // once the page moves on, each side slides out into the margin beside the content and stays for the whole page
@@ -288,6 +292,7 @@ const build=()=>{
  if(mob){ST=[];buildRib();
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
+  if(STRAIGHT){R.oy=oy0;R.yb=RYB;CUT=parseFloat(hp.style.top)+4;} /* the lower stripes reel all the way up behind the video before anything moves (Matt) */ /* straight stripes also show above the reel (from under the subtitle); the lower ones still reel up to the bottom banner, then the reel, banners and the stripes above scroll up together (Matt 2026-12-14) */
   RW.skip=true; /* measuring only: no words (drawing them 400 times here froze phones) */
   for(let k=1;k<=400;k++){const q=k/400;drawRib(q);if(tip<=CUT){QE=q;break}}RW.skip=false;
   T=Math.round(big*QE/MRATE);}else T=Math.round(Ht*.4); // desktop hold: the reel stays put for 40% of a screen of scrolling, then the page moves
@@ -296,7 +301,7 @@ const build=()=>{
  // sideways phones: if the full-width video is taller than the space under the name, the reel block grows and scrolls
  // up until the video's bottom is on screen, then holds there (sticky with a negative top)
  const lowHH=mob?Ht:Math.max(Ht,Math.round(lowH?parseFloat(hp.style.top)+ph+12:parseFloat(cue.style.top)+28));
- heroHG=mob?Math.round(parseFloat(cue.style.top)+30):lowHH;const heroH=mob?Math.round(parseFloat(cue.style.top)+30):lowHH;hero.style.height=mob||lowHH>Ht?heroH+'px':'';hero.style.top=!mob&&lowHH>Ht?(Ht-lowHH)+'px':'';
+ heroHG=mob?Math.round(STRAIGHT?parseFloat(hr0.style.top)+bh+30:parseFloat(cue.style.top)+30):lowHH;const heroH=mob?heroHG:lowHH;hero.style.height=mob||lowHH>Ht?heroH+'px':'';hero.style.top=!mob&&lowHH>Ht?(Ht-lowHH)+'px':'';
  pin.style.height=(heroH+T)+'px';pin.style.marginBottom='';
  // phones: the bio travels a little faster than the scroll while the ribbons reel up, so its first line is waiting just
  // below the screen on load and shows as soon as scrolling starts; it still lands exactly under the bottom banner
@@ -307,20 +312,24 @@ const build=()=>{
 const prog=()=>Math.min(T,Math.max(0,scrollY));
 const lift=()=>{ // phones: the bio follows right under the ribbon ends as they reel up, landing under the bottom banner
  if(!MOB){aft.style.transform='';return}
- const nat=pin.offsetTop+pin.offsetHeight-scrollY,want=Math.max(heroHG,tip+6);
+ const nat=pin.offsetTop+pin.offsetHeight-scrollY,want=Math.max(heroHG,STRAIGHT?tip+(Ht-RYB):tip+6); /* the black bar keeps its height under the rising stripe ends */
  aft.style.transform=scrollY>=T?'':'translateY('+(want-nat).toFixed(1)+'px)'};
 /* phone ribbons (the original look): seven ribbons on a fixed track, straight then fanning out; scrolling reels them
    up along their own curves until they vanish under the name, each clearing at its own shuffled moment */
 let MOB=false,R=[],big=1,CUT=0,QE=1,tip=0,heroHG=0;const MRATE=2.2;
 const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d};
+const STRAIGHT=true; /* phones/portrait tablets: straight vertical stripes behind a centred reel (Matt 2026-12-14); false = the old fanning ribbons (last live a315a98) */
 const buildRib=()=>{
  const oy=solidH,sx=Wd/1000,sy=(Ht-oy)/460,X=v=>v*sx,Y=v=>oy+v*sy;
  const cx=500,w=60,g=8,st=150,VH=460,fan=3.4,yTop=-40;
  R=[];
  for(let i=0;i<7;i++){
   const x0=cx-(7*w+6*g)/2+i*(w+g),x1=x0+w,b0=cx+(x0-cx)*fan,b1=cx+(x1-cx)*fan,L=[],Rr=[];
+  if(STRAIGHT){ /* TEST (Matt 2026-12-14): straight vertical stripes, no bend, spread edge to edge */
+   /* Matt: the set spans the main content's width (the reel and its banners) */const pr=document.querySelector('.player').getBoundingClientRect(),u=pr.width/(7*w+6*g),s0x=pr.left+i*(w+g)*u,s1x=s0x+w*u;for(let k=0;k<=150;k++){const y=yTop+(Y(VH)-yTop)*k/150;L.push([s0x,y]);Rr.push([s1x,y]);}}
+  else{
   for(let k=0;k<=60;k++){const y=yTop+(Y(st)-yTop)*k/60;L.push([X(x0),y]);Rr.push([X(x1),y]);}
-  for(let k=1;k<=90;k++){const u=k/90;L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}
+  for(let k=1;k<=90;k++){const u=k/90;L.push([X(bez(x0,x0,b0,b0,u)),Y(bez(st,st+120,VH-120,VH,u))]);Rr.push([X(bez(x1,x1,b1,b1,u)),Y(bez(st,st+120,VH-120,VH,u))]);}}
   const S=[0];for(let k=1;k<L.length;k++){const mx=(L[k][0]+Rr[k][0])/2-(L[k-1][0]+Rr[k-1][0])/2,my=L[k][1]-L[k-1][1];S.push(S[k-1]+Math.hypot(mx,my));}
   const k0=L.findIndex(q=>q[1]>=oy);R.push({L,Rr,S,s0:S[k0]-(L[k0][1]-oy),tot:S[S.length-1],c:C[i]});
  }
@@ -377,7 +386,7 @@ const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip||RWM==='off')return;const t0=pe
    else{sz=Math.min(64,Math.max(8,Math.round(fb/4)*4));if(sz!==csz){csz=sz;const f=rwFont(sz);if(f!==cur){rc.font=f;cur=f}}}
    // every letter whose middle falls in this stretch is drawn at that point
    const base=Math.floor(v/tot)*tot;let g=gi(v-base),c=base+st[g]+adv[g]/2;if(c<v){g=(g+1)%n;c=base+st[g]+adv[g]/2+(g===0?tot:0)}
-   while(c<v+dv){const ch=txt[g];if(ch!==' '){const t=(c-v)/dv,an=a0+(a1-a0)*t,fs=fa+(fb-fa)*t,px=(p0[0]+(p1[0]-p0[0])*t)*DP,py=(p0[1]+(p1[1]-p0[1])*t)*DP;
+   while(c<v+dv){const ch=txt[g];if(ch!==' '){const t=(c-v)/dv,an=a0+(a1-a0)*t,fs=fa+(fb-fa)*t,px=(p0[0]+(p1[0]-p0[0])*t)*DP,py=(p0[1]+(p1[1]-p0[1])*t+RIBDY)*DP;
      if(AT){const q=lvl.cells[ch];if(q){const sc=fs*DP/lvl.E,co=Math.cos(an)*sc,si=Math.sin(an)*sc;rc.setTransform(co,si,-si,co,px,py);rc.drawImage(lvl.c,q.x,q.y,q.w,q.h,-q.w/2,-q.h/2,q.w,q.h);}}
      else{const sc=fs/sz*DP,co=Math.cos(an)*sc,si=Math.sin(an)*sc;rc.setTransform(co,si,-si,co,px,py);rc.fillText(ch,0,0);}}
     const ng=(g+1)%n;c+=adv[g]/2+adv[ng]/2;g=ng;}}
@@ -435,7 +444,7 @@ const draw=()=>{
   rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
   let y=-((sy%tw)+tw)%tw;for(;y<Ht;y+=tw)rc.fillText(t,y,0);
   rc.restore();}
- if(MOB){drawRib(q*QE);lift()}
+ if(MOB){if(STRAIGHT){RIBDY=-Math.max(0,scrollY-T);rc.save();rc.translate(0,RIBDY);drawRib(Math.min(1,q)*QE);rc.restore();RIBDY=0;}else drawRib(q*QE);lift()}
  if(!texP)texP=rc.createPattern(tex,'repeat');
  rc.globalCompositeOperation='source-atop';rc.fillStyle=texP;rc.fillRect(0,0,Wd,Ht);rc.globalCompositeOperation='source-over';
  if(MOB)hideTop();
