@@ -342,7 +342,9 @@ const RIBWORDS=false; /* off on the live page: on Matt's Android phone the image
 const RWFS=[];const rwFont=n=>RWFS[n]||(RWFS[n]='800 '+n+'px Syne,sans-serif');
 const ribWords=(r,a,b,P)=>{if(!RIBWORDS||RW.skip)return;
  if(!RW.wl){rc.save();rc.font='800 10px Syne,sans-serif';const ws=TOOLS.map(t=>t.toUpperCase()),wl=ws.map(t=>rc.measureText(t).width),gap=rc.measureText('  \u2022  ').width;
-  const off=[];let acc=0;for(let j=0;j<ws.length;j++){off.push(acc);acc+=wl[j]+gap}rc.restore();RW.ws=ws;RW.wl=wl;RW.off=off;RW.tot=acc;RW.dot=gap;}
+  const off=[];let acc=0;for(let j=0;j<ws.length;j++){off.push(acc);acc+=wl[j]+gap}rc.restore();RW.ws=ws;RW.off=off;RW.tot=acc;RW.dot=gap;
+  /* only keep the spacing once Syne itself has loaded: measured with the stand-in font the gaps come out too short and the words overlap */
+  RW.wl=(!document.fonts||document.fonts.check('800 10px Syne'))?wl:null;}
  const i=R.indexOf(r),REF=10,tot=RW.tot,L=r.L,Rr=r.Rr,S=r.S;
  rc.save();
  try{rc.clip(P);rc.globalAlpha=.45;rc.fillStyle='#0d0b12';rc.textBaseline='middle';let cur='';
