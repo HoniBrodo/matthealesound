@@ -425,7 +425,7 @@ const draw=()=>{
  if(ST.length&&!MOB){
   const tm=performance.now()/1000;
   [[MBL,'M',1,2.7,0],[MBR,'H',-1,3.4,1.9]].forEach(([G,ch,dir,per,ph0])=>{
-   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=Math.min((x1-x0)*.42,(svh.offsetHeight||Ht)*.12),cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
+   const x0=G[0],x1=G[1],cx=(x0+x1)/2,rad=Math.min((x1-x0)*.42,Wd*.06) /* same share of the width as on a 16:9 screen (6%), on every screen (Matt); never resizes with the toolbar */,cy=VC+SPR[dir>0?0:1].x+Math.sin(tm*2*Math.PI/per+ph0)*rad*.045,k=Math.max(1.5,rad*.03); // they stay beside the content the whole page
    if(cy+rad*1.5<0)return;rc.save();
    rc.font='800 '+Math.round(rad*1.05)+'px Syne,sans-serif';rc.textAlign='center';rc.textBaseline='middle';rc.lineWidth=Math.max(2,rad*.06);
    const mark=(dx,col,blur)=>{rc.save();rc.translate(cx+dx,cy);rc.scale(Math.cos(ang),1);rc.fillStyle=rc.strokeStyle=col;
