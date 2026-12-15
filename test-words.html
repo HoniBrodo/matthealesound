@@ -220,7 +220,12 @@ body.cur,body.cur *{cursor:none!important}
 // phone layout: phones, and tablets held upright (portrait up to 1100px wide); must match the CSS @media rules
 const MQ_MOB=matchMedia('(max-width:600px),(orientation:portrait) and (max-width:1100px)'),isMob=()=>MQ_MOB.matches;
 
-document.querySelectorAll('.rule .track').forEach(t=>t.innerHTML='<span>REEL<i class="dot"></i></span>'.repeat(8));
+/* REEL banners: enough copies that half the track is always wider than the banner (the loop slides by half), else on wide
+   screens the last word ran out before the loop restarted and a REEL went missing; speed stays one word per 3s */
+const fillReel=()=>document.querySelectorAll('.rule .track').forEach(t=>{const one='<span>REEL<i class="dot"></i></span>';
+ if(!t.firstChild)t.innerHTML=one;const cw=t.firstChild.getBoundingClientRect().width||1,bw=t.parentElement.clientWidth||innerWidth;
+ const half=Math.max(4,Math.ceil(bw/cw)+1);if(t.children.length!==2*half){t.innerHTML=one.repeat(2*half);t.style.animationDuration=(3*half)+'s';}});
+fillReel();addEventListener('resize',()=>setTimeout(fillReel,150));if(document.fonts)document.fonts.ready.then(fillReel);
 {
 const C=['#7b2cff','#9a33e0','#b33cc4','#c544a3','#d64c84','#e85365','#ff5a36'];
 const reduce=false;
