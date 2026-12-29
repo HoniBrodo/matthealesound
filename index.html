@@ -299,7 +299,7 @@ const build=()=>{
  ST=[{x:0,w:ew,x2:0,w2:ew,p:0,v:1.1,up:true,k:0},{x:Wd-ew,w:ew,x2:Wd-ew,w2:ew,p:1,v:-.9,up:false,k:4}];
  // scroll spent on the stripes before the page moves
  // phones keep the original fanning ribbons, running from under the subtitle behind the reel
- MOB=mob;rib.style.zIndex=mob?1:'';hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
+ MOB=mob;rib.style.zIndex=mob?1:'31'; /* desktop: stripes sit above the header band so they reach the top of the screen */hero.style.zIndex=mob?2:'';hero.style.background=mob?'transparent':''; // reel and banners sit over the ribbons
  if(mob){ST=[];buildRib();
   // ribbons disappear under the bottom REEL banner (nothing shows above it); the reel-up ends once the last one is under
   CUT=parseFloat(hr0.style.top)+bh;R.oy=CUT;QE=1;
@@ -446,10 +446,10 @@ const draw=()=>{
    mark(-k,'rgba(255,40,60,.55)',0);mark(k,'rgba(0,230,255,.5)',0);mark(0,(dir>0?pal(tm/3.2):pal(tm/4+1)),rad*.15); // solid theme colour, pulsing purple <-> orange
    rc.restore();});}
  for(const s of ST){
-  const x=s.x2,w=s.w2;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,solidH,w,Ht-solidH);} // starts with a hard edge just below the header's fade; colour drifts along the purple-orange scale as you scroll
+  const x=s.x2,w=s.w2;s.y=0;s.cx=x;s.cw=w;rc.fillStyle=pal(s.p+ph*s.v);rc.fillRect(x,0,w,Ht);} /* from the very top of the screen (Matt 2026-12-29) */ // starts with a hard edge just below the header's fade; colour drifts along the purple-orange scale as you scroll
  // words on the edge stripes: every tool in turn, on a belt that runs against the scroll (scroll down, words go up)
  for(const s of ST){
-  const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,solidH,s.cw,Ht-solidH);rc.clip();
+  const fs=Math.round(s.cw*.4);rc.save();rc.beginPath();rc.rect(s.cx,0,s.cw,Ht);rc.clip();
   rc.translate(s.cx+s.cw*.03+fs*.42,0);rc.rotate(Math.PI/2);rc.font='800 '+fs+'px Syne,sans-serif';rc.textBaseline='middle';
   const t=TOOLS.slice(s.k).concat(TOOLS.slice(0,s.k)).map(w=>w.toUpperCase()+'  •  ').join(''),tw=rc.measureText(t).width;
   rc.globalAlpha=.45;rc.fillStyle='#0d0b12';
@@ -462,7 +462,7 @@ const draw=()=>{
  else if(ST.length){ // desktop: stripes fade out toward the bottom of the screen, and stop dead at the footer's line
   // hard edges only: the stripes run to the bottom of the screen and stop dead at the footer's line
   const ft=document.querySelector('footer').getBoundingClientRect().top;
-  if(ft<Ht){rc.globalCompositeOperation='destination-out';rc.fillStyle='#000';rc.fillRect(0,ft,Wd,Ht-ft+1);rc.globalCompositeOperation='source-over';}}
+  if(ft<Ht){rc.globalCompositeOperation='destination-out';rc.fillStyle='#000';rc.fillRect(0,ft,Wd,Ht-ft+1);rc.globalCompositeOperation='source-over';}} /* from the very top of the screen, still stopping dead at the footer line (Matt 2026-12-29) */
 };
 // is a screen point over a visible stripe? (used by the cursor)
 window.overRib=(x,y)=>ST.some(s=>x>=s.cx&&x<=s.cx+s.cw&&y>=s.y&&y<=s.y+Ht&&y>solidH);
