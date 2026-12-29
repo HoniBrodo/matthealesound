@@ -576,7 +576,7 @@ addEventListener('resize',()=>setTimeout(evenGap,50));setTimeout(evenGap,0);if(d
 /* statement words light up with scroll */
 const say=document.getElementById('say');
 // highlighted (white) once lit: whole phrases, matched word for word in order
-const HOTP=['I make games hit harder.','cinematic','sonic storytelling.'].map(h=>h.split(' '));
+const HOTP=['I make games hit harder.','Borderlands 4,','Ace Combat 8','Little Nightmares III.','cinematic','sonic storytelling.'].map(h=>h.split(' '));
 // paragraphs (blank lines in the text) keep a small gap between them; every word still lights in reading order
 {const paras=say.textContent.trim().split(/\n\s*\n/).map(pa=>pa.trim().split(/\s+/)),flat=paras.flat(),hotI=new Set();
  HOTP.forEach(h=>{for(let i=0;i+h.length<=flat.length;i++)if(h.every((w,j)=>flat[i+j]===w))h.forEach((_,j)=>hotI.add(i+j))});
