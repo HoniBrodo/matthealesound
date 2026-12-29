@@ -19,7 +19,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* sideways phones: the text column is 56% of the width whatever the browser bars do, and the type is sized to that
    column in the same proportions as on desktop */
 .lowh .say{font-size:2.6vw!important}.lowh .svc h3{font-size:2.6vw!important;white-space:nowrap}.lowh .svc .ar{font-size:2.4vw!important}
-.lowh .svc .n{font-size:1.2vw}.lowh .svc .body p{font-size:1.8vw}.lowh .links{font-size:1.5vw}.lowh .svc .top{grid-template-columns:5vw 1fr auto} /* no mobile font boosting: keeps the bio the size we set */
+.lowh .svc .n{font-size:1.2vw}.lowh .svc .body p{font-size:2.2vw}.lowh .links{font-size:1.5vw}.lowh .svc .top{grid-template-columns:5vw 1fr auto} /* no mobile font boosting: keeps the bio the size we set */
 :root{color-scheme:dark;--bg:#0a0a0b;--ink:#f4f1ec;--dim:#6d6873;--p:#7b2cff;--o:#ff5a36;--a:#b33cc4;--ag:linear-gradient(90deg,#7b2cff,#ff5a36);--line:#26232b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -106,7 +106,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .svc .ar{font-size:clamp(24px,3vw,40px);transition:transform .55s cubic-bezier(.22,1,.36,1),color .25s}
 .svc .body{position:relative;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1)}
 .svc .body>div{overflow:hidden;min-height:0}
-.svc .body p{margin:0;padding:0 12px 24px 88px;max-width:728px;font-size:17px;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .55s cubic-bezier(.22,1,.36,1)}
+.svc .body p{margin:0;padding:0 12px 24px 88px;max-width:900px;font-size:21px;line-height:1.5;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .55s cubic-bezier(.22,1,.36,1)}
 .svc li.open .body p{opacity:1;transform:none;transition-delay:.06s}
 .svc li.open::before{opacity:1}
 .svc li.open h3{color:#0a0a0b;transform:translateX(10px)}
