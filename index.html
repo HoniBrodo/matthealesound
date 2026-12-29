@@ -91,6 +91,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 
 /* statement */
 .say{font:700 clamp(24px,3.4vw,48px)/1.2 Syne,sans-serif;margin:0;max-width:30ch;text-wrap:pretty}
+.say .pbr{display:block;height:.6em} /* gap between bio paragraphs */
 .say .w{color:#2c2931;transition:color .25s}
 .say .w.on{color:#7a7680} /* a shade lighter than the waveform's lower half */
 .say .w.hot{color:var(--a)}
@@ -198,7 +199,11 @@ body.cur,body.cur *{cursor:none!important}
 
 <div class="after" id="after">
 <section class="band" id="about" style="position:relative"><canvas class="wave" id="wave" aria-hidden="true"></canvas><div class="wrap">
-  <p class="say" id="say">Hi. I'm Matt, a sound designer based in Sheffield, UK. I've been professionally making audio for video games for over two years with a focus on cinematic sound design. I believe that all games big and small, benefit from high quality sound design that is both informative and expressive.</p>
+  <p class="say" id="say">I'm Matt, a video game sound designer based in Sheffield, UK. I make games hit harder.
+
+My credits include Borderlands 4, Ace Combat 8 and Little Nightmares III. I've worked on everything from mobile puzzlers to AAA action, inside the pipelines of some of the world's top developers.
+
+I work across all areas of game sound design, from UI to implementation, with a passion for cinematic moments and sonic storytelling.</p>
 </div></section>
 
 
@@ -570,8 +575,9 @@ addEventListener('resize',()=>setTimeout(evenGap,50));setTimeout(evenGap,0);if(d
 
 /* statement words light up with scroll */
 const say=document.getElementById('say');
-const hot=['cinematic','informative','expressive.'];
-say.innerHTML=say.textContent.split(' ').map(w=>`<span class="w${hot.includes(w)?' x':''}">${w}</span>`).join(' ');
+const hot=['harder.','cinematic','sonic','storytelling.']; /* highlighted (white) once lit */
+// paragraphs (blank lines in the text) keep a small gap between them; every word still lights in reading order
+say.innerHTML=say.textContent.trim().split(/\n\s*\n/).map(pa=>pa.trim().split(/\s+/).map(w=>`<span class="w${hot.includes(w)?' x':''}">${w}</span>`).join(' ')).join('<span class="pbr"></span>');
 const ws=[...say.querySelectorAll('.w')];
 const lit=()=>{const r=say.getBoundingClientRect(),vh=innerHeight;
  const p=Math.min(1,Math.max(0,(vh*.95-r.top)/(r.height+vh*.05)));const n=Math.round(p*ws.length);
@@ -579,9 +585,9 @@ const lit=()=>{const r=say.getBoundingClientRect(),vh=innerHeight;
 addEventListener('scroll',lit,{passive:true});lit();
 
 /* services accordion */
-const S=[['Sound design','Some text about my sound design approach and ethos'],
- ['Implementation','Some text about my implementation skills'],
- ['Cinematics','Some text about my experience and passion for working on cinematics']];
+const S=[['Sound design','From subtle UI hovers to chest-pounding explosions, every sound should carry emotion, intent and information. I layer carefully chosen source, then chisel away and refine until the sound is right. And when the right source doesn\'t exist, I record it, on location or in the studio.'],
+ ['Implementation','A great sound only works if it works in-game. I\'ve implemented audio into Unreal Engine with Wwise &amp; Blueprints, and I\'ve built my own systems in Unity and FMOD for a VR title. Through experience with personal projects, I have a solid grasp of programming fundamentals, which means I can talk to developers in their own language.'],
+ ['Cinematics','This is what I love most. Cutscenes, cinematics, motion graphics: I use expressive sound to pull players into the moment. Knowing when to go big and when to leave breathing space is key to bringing the artistic and sonic visions together.']];
 const sl=document.getElementById('svc');
 sl.innerHTML=S.map((s,i)=>`<li tabindex="0"><div class="top"><span class="n">0${i+1}</span><h3>${s[0]}</h3><span class="ar">→</span></div><div class="body"><div><p>${s[1]}</p></div></div></li>`).join('');
 const lis=[...sl.children];let shown=null;
