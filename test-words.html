@@ -582,9 +582,12 @@ addEventListener('resize',()=>setTimeout(evenGap,50));setTimeout(evenGap,0);if(d
 
 /* statement words light up with scroll */
 const say=document.getElementById('say');
-const hot=['harder.','cinematic','sonic','storytelling.']; /* highlighted (white) once lit */
+// highlighted (white) once lit: whole phrases, matched word for word in order
+const HOTP=['I make games hit harder.','cinematic','sonic storytelling.'].map(h=>h.split(' '));
 // paragraphs (blank lines in the text) keep a small gap between them; every word still lights in reading order
-say.innerHTML=say.textContent.trim().split(/\n\s*\n/).map(pa=>pa.trim().split(/\s+/).map(w=>`<span class="w${hot.includes(w)?' x':''}">${w}</span>`).join(' ')).join('<span class="pbr"></span>');
+{const paras=say.textContent.trim().split(/\n\s*\n/).map(pa=>pa.trim().split(/\s+/)),flat=paras.flat(),hotI=new Set();
+ HOTP.forEach(h=>{for(let i=0;i+h.length<=flat.length;i++)if(h.every((w,j)=>flat[i+j]===w))h.forEach((_,j)=>hotI.add(i+j))});
+ let k=0;say.innerHTML=paras.map(pa=>pa.map(w=>`<span class="w${hotI.has(k++)?' x':''}">${w}</span>`).join(' ')).join('<span class="pbr"></span>');}
 const ws=[...say.querySelectorAll('.w')];
 const lit=()=>{const r=say.getBoundingClientRect(),vh=innerHeight;
  const p=Math.min(1,Math.max(0,(vh*.95-r.top)/(r.height+vh*.05)));const n=Math.round(p*ws.length);
