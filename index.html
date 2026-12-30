@@ -32,7 +32,7 @@ a{color:inherit}
 .grain{position:fixed;inset:0;bottom:auto;height:100vh;height:100lvh;pointer-events:none;z-index:50;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* nav */
-nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px);mix-blend-mode:difference}
+nav{display:none!important;position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px);mix-blend-mode:difference}
 nav .mk{font:800 18px Syne,sans-serif;text-decoration:none;letter-spacing:.02em}
 nav ul{display:flex;gap:clamp(14px,3vw,36px);list-style:none;margin:0;padding:0}
 nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em;text-transform:uppercase}
@@ -265,7 +265,7 @@ const lvh=document.createElement('div');lvh.style.cssText='position:fixed;top:0;
 const build=()=>{
  fitName();
  const mob=isMob();
- const lowH=!mob&&svh.offsetHeight<=520;LOWH=lowH;document.documentElement.classList.toggle('lowh',lowH);dockTop=mob?54:lowH?8:14;head.style.transform=`translateY(${dockTop}px)`;
+ const lowH=!mob&&svh.offsetHeight<=520;LOWH=lowH;document.documentElement.classList.toggle('lowh',lowH);dockTop=mob?24:lowH?8:14; /* no nav row above the name any more */head.style.transform=`translateY(${dockTop}px)`;
  const hh=head.offsetHeight,solid=dockTop+hh+4,fade=mob?16:lowH?6:22;FD=fade;solidH=solid+fade;
  bandTop.style.height=solidH+'px';bandTop.style.opacity=1;bandTop.style.background=`linear-gradient(#0a0a0b ${solid}px,rgba(10,10,11,0))`;
  document.documentElement.style.setProperty('--hd',solidH+'px');document.documentElement.style.scrollPaddingTop=(solidH+8)+'px';
