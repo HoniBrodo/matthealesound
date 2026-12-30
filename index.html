@@ -107,6 +107,7 @@ nav ul a{font:600 14px Syne,sans-serif;text-decoration:none;letter-spacing:.06em
 .svc .body{position:relative;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1)}
 .svc .body>div{overflow:hidden;min-height:0}
 .svc .body p{margin:0;padding:0 12px 24px 88px;max-width:900px;font-size:21px;line-height:1.5;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .55s cubic-bezier(.22,1,.36,1)}
+@media(max-width:600px){.svc .body p{font-size:17px}} /* phones: smaller panel text (Matt 2026-12-30) */
 .svc li.open .body p{opacity:1;transform:none;transition-delay:.06s}
 .svc li.open::before{opacity:1}
 .svc li.open h3{color:#0a0a0b;transform:translateX(10px)}
@@ -606,7 +607,9 @@ const fitSvc=()=>{h3s.forEach(h=>h.style.fontSize='');const fs=parseFloat(getCom
   words.forEach(w=>{t.textContent=w;k=Math.min(k,box/t.getBoundingClientRect().width)});t.remove();h.style.whiteSpace=''});
  if(k<1)h3s.forEach(h=>h.style.fontSize=(fs*k*.97).toFixed(1)+'px')};
 addEventListener('resize',fitSvc);fitSvc();if(document.fonts)document.fonts.ready.then(fitSvc);
-lis.forEach(li=>{li.addEventListener('focus',()=>{if(li.matches(':focus-visible'))open(li)});li.addEventListener('click',e=>{if(e.pointerType!=='mouse')open(shown===li?null:li)})});
+// taps open/close a row. iPhone Safari reports a tap's click as pointerType 'mouse', so go by the pointerdown that started it
+let lastPT='';sl.addEventListener('pointerdown',e=>{lastPT=e.pointerType},{capture:true});
+lis.forEach(li=>{li.addEventListener('focus',()=>{if(li.matches(':focus-visible'))open(li)});li.addEventListener('click',e=>{const pt=lastPT||e.pointerType||'touch';lastPT='';if(pt!=='mouse')open(shown===li?null:li)})});
 
 
 /* cursor: orange plus, turning into an inverting circle over clickable things */
